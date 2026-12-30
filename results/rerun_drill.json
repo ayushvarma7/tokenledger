@@ -1,24 +1,24 @@
 {
  "job_succeeded": true,
  "before": {
-  "charge_rows": 17036,
-  "cost_usd": "47481.893972500",
-  "tokens": 4735211717,
-  "fingerprint": "-706401189019977340824"
+  "charge_rows": 17162,
+  "cost_usd": "47481.579755500",
+  "tokens": 4735132943,
+  "fingerprint": "-127337534369051702093"
  },
  "after": {
-  "charge_rows": 17036,
-  "cost_usd": "47481.893972500",
-  "tokens": 4735211717,
-  "fingerprint": "-706401189019977340824"
+  "charge_rows": 17162,
+  "cost_usd": "47481.579755500",
+  "tokens": 4735132943,
+  "fingerprint": "-127337534369051702093"
  },
  "unchanged": true,
  "gate": [
   {
    "check_name": "every_kafka_offset_once",
    "passed": true,
-   "measured": "10793469 messages, 10793469 expected",
-   "rule": "no gap, no repeat"
+   "measured": "10793469 messages, 10793469 expected, 6 partitions",
+   "rule": "no gap, no repeat, no partition absent"
   },
   {
    "check_name": "no_day_over_counted",
@@ -33,15 +33,21 @@
    "rule": "at most 0.1% missing"
   },
   {
+   "check_name": "no_day_missing_value",
+   "passed": true,
+   "measured": "largest day and model 1.505010 USD",
+   "rule": "at most 5 USD unread on any closed day and model"
+  },
+  {
    "check_name": "charges_equal_events",
    "passed": true,
-   "measured": "47481.893972500 against 47481.893972500",
+   "measured": "47481.579755500 against 47481.579755500",
    "rule": "exactly equal"
   },
   {
    "check_name": "invoice_explained",
    "passed": true,
-   "measured": "largest unexplained line 0.000000",
+   "measured": "largest unexplained line 0.000001",
    "rule": "at most 0.01 USD on any line"
   },
   {

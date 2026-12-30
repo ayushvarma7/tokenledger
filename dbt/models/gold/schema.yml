@@ -32,7 +32,8 @@ models:
       - {name: requests, data_type: bigint}
       - {name: tokens, data_type: bigint}
       - {name: cost_usd, data_type: "decimal(18,9)", description: Tokens at list price. A valuation, not what the operators paid., data_tests: [not_null]}
-      - {name: charge_class, data_type: string, description: "'Correction' when usage arrived after its month closed."}
+      - {name: charge_class, data_type: string, description: "'Correction' when posted after the usage month closed."}
+      - {name: entry, data_type: string, description: "Usage, or Credit for a closed charge taken back later."}
   - name: focus_cost_and_usage
     description: Charges in FOCUS 1.5 column names.
   - name: fct_usage_hourly
@@ -83,3 +84,80 @@ unit_tests:
         - {event_id: after_close, decision: BILLED, posting_month: "2024-02-01", list_value_usd: 60.0}
         - {event_id: failed, decision: FAILED_REQUEST, posting_month: "2024-01-01", list_value_usd: 0.0}
         - {event_id: copied, decision: REPLAYED_BLOCK, posting_month: "2024-01-01", list_value_usd: 0.00009}
+  - name: usage_without_a_price_waits
+    description: A model with no price is held, and posts from the day its price is added, not to a closed month.
+    model: billable_event
+    given:
+      - input: ref('usage_event')
+        rows:
+          - {event_id: no_price, usage_date: "2024-01-31", arrival_local: "2024-01-31 10:00:00", model: new-model, status: ok, input_tokens: 10, output_tokens: 10}
+          - {event_id: priced_late, usage_date: "2024-01-31", arrival_local: "2024-01-31 10:00:00", model: gpt-4, status: ok, input_tokens: 0, output_tokens: 1000000}
+      - input: ref('replayed_event')
+        rows: []
+      - input: ref('dim_price')
+        rows: [{model: gpt-4, model_version: g4, effective_from: "2023-03-14", effective_to: "9999-12-31", added_on: "2024-03-10", input_per_1m: 30.0, output_per_1m: 60.0}]
+    expect:
+      rows:
+        - {event_id: no_price, decision: UNKNOWN_MODEL, posting_month: "2024-01-01"}
+        - {event_id: priced_late, decision: BILLED, posting_month: "2024-03-01"}
+  - name: late_evidence_becomes_a_credit
+    description: A copy found before its month closes is never charged. Found later, the charge stays and is credited in an open month.
+    model: billable_event
+    given:
+      - input: ref('usage_event')
+        rows:
+          - {event_id: copy_in_time, usage_date: "2024-01-20", arrival_local: "2024-01-20 10:00:00", model: gpt-4, status: ok, input_tokens: 0, output_tokens: 1000000}
+          - {event_id: copy_late, usage_date: "2024-01-20", arrival_local: "2024-01-20 10:00:00", model: gpt-4, status: ok, input_tokens: 0, output_tokens: 1000000}
+          - {event_id: conflict_late, usage_date: "2024-01-20", arrival_local: "2024-01-20 10:00:00", model: gpt-4, status: ok, input_tokens: 0, output_tokens: 1000000, hold_reason: CONFLICTING_PAYLOAD, conflict_known_at: "2024-02-20 00:00:00"}
+      - input: ref('replayed_event')
+        rows:
+          - {event_id: copy_in_time, copy_known_at: "2024-02-03 15:59:00"}
+          - {event_id: copy_late, copy_known_at: "2024-02-03 16:00:00"}
+      - input: ref('dim_price')
+        rows: [{model: gpt-4, model_version: g4, effective_from: "2023-03-14", effective_to: "9999-12-31", input_per_1m: 30.0, output_per_1m: 60.0}]
+    expect:
+      rows:
+        - {event_id: copy_in_time, decision: REPLAYED_BLOCK, posting_month: "2024-01-01", credit_month: null}
+        - {event_id: copy_late, decision: REPLAYED_BLOCK, posting_month: "2024-01-01", credit_month: "2024-02-01"}
+        - {event_id: conflict_late, decision: CONFLICTING_PAYLOAD, posting_month: "2024-01-01", credit_month: "2024-02-01"}
+  - name: a_credit_nets_the_charge_to_zero
+    description: The closed month keeps its charge and the open month takes it back.
+    model: fct_charge
+    given:
+      - input: ref('billable_event')
+        rows:
+          - {event_id: a, usage_date: "2024-01-20", decision: REPLAYED_BLOCK, posting_month: "2024-01-01", credit_month: "2024-02-01", team: t, workload: api, model: gpt-4, model_version: g4, input_tokens: 1000000, output_tokens: 0, input_per_1m: 30.0, output_per_1m: 60.0}
+          - {event_id: b, usage_date: "2024-01-20", decision: REPLAYED_BLOCK, posting_month: "2024-01-01", team: t, workload: api, model: gpt-4, model_version: g4, input_tokens: 1000000, output_tokens: 0, input_per_1m: 30.0, output_per_1m: 60.0}
+    expect:
+      rows:
+        - {posting_month: "2024-01-01", token_direction: Input, entry: Usage, requests: 1, tokens: 1000000, cost_usd: 30.0, charge_class: null}
+        - {posting_month: "2024-01-01", token_direction: Output, entry: Usage, requests: 1, tokens: 0, cost_usd: 0.0, charge_class: null}
+        - {posting_month: "2024-02-01", token_direction: Input, entry: Credit, requests: -1, tokens: -1000000, cost_usd: -30.0, charge_class: Correction}
+        - {posting_month: "2024-02-01", token_direction: Output, entry: Credit, requests: -1, tokens: 0, cost_usd: 0.0, charge_class: Correction}
+  - name: only_real_causes_explain_an_invoice
+    description: An old price explains a difference only when it matches the price book. A made-up price or a line with no usage stays unexplained.
+    model: recon_invoice
+    given:
+      - input: ref('billable_event')
+        rows:
+          - {event_id: a, usage_date: "2024-02-01", arrival_local: "2024-03-10 00:00:00", decision: BILLED, status: ok, model: m, input_tokens: 1000000, output_tokens: 1000000, input_per_1m: 1.0, output_per_1m: 2.0}
+          - {event_id: b, usage_date: "2024-02-02", arrival_local: "2024-02-02 00:00:00", decision: BILLED, status: ok, model: m, input_tokens: 1000000, output_tokens: 1000000, input_per_1m: 1.0, output_per_1m: 2.0}
+      - input: ref('dim_price')
+        rows:
+          - {model: m, model_version: v1, effective_from: "2023-01-01", effective_to: "2024-02-01", input_per_1m: 3.0, output_per_1m: 5.0}
+          - {model: m, model_version: v2, effective_from: "2024-02-01", effective_to: "9999-12-31", input_per_1m: 1.0, output_per_1m: 2.0}
+      - input: ref('stg_control_total')
+        rows:
+          - {usage_date: "2024-02-01", model: m, input_tokens: 1000000, output_tokens: 1000000}
+          - {usage_date: "2024-02-02", model: m, input_tokens: 1000000, output_tokens: 1000000}
+      - input: ref('stg_invoice')
+        rows:
+          - {invoice_id: i, billing_month: "2024-02-01", model: m, token_direction: Input, tokens: 2000000, amount_usd: 4.0}
+          - {invoice_id: i, billing_month: "2024-02-01", model: m, token_direction: Output, tokens: 2000000, amount_usd: 40.0}
+          - {invoice_id: i, billing_month: "2024-02-01", model: never-used, token_direction: Input, tokens: 5, amount_usd: 9.0}
+          - {invoice_id: j, billing_month: "2024-03-01", model: m, token_direction: Input, tokens: 5, amount_usd: 9.0}
+    expect:
+      rows:
+        - {model: m, token_direction: Input, metered_usd: 2.0, old_price_usd: 2.0, old_price_until: "2024-02-01", unexplained_usd: 0.0}
+        - {model: m, token_direction: Output, metered_usd: 4.0, old_price_usd: 0.0, old_price_until: null, unexplained_usd: 36.0}
+        - {model: never-used, token_direction: Input, metered_usd: 0.0, old_price_usd: 0.0, old_price_until: null, unexplained_usd: 9.0}

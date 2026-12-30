@@ -42,13 +42,12 @@ def main() -> None:
     pq.write_table(pa.Table.from_batches(batches), work / "messages.parquet")
     ensure_topic(k["bootstrap"], TOPIC, k["partitions"], reset=True)
     sent = produce(work / "messages.parquet", k["bootstrap"], TOPIC)["messages"]
-    code = (f"import sys; sys.path.insert(0, {str(ROOT / 'ingest')!r}); import land; "
-            f"from pathlib import Path; "
-            f"land.land(Path({str(folder)!r}), {k['bootstrap']!r}, {TOPIC!r}, chunk=10_000)")
+    command = [sys.executable, str(ROOT / "ingest" / "land.py"), "--folder", str(folder),
+               "--topic", TOPIC, "--chunk", "10000"]
     rng, progress, leftovers = random.Random(7), [], 0
     for _ in range(KILLS):
         before = len(list(folder.glob("p*.gz")))
-        proc = subprocess.Popen([sys.executable, "-c", code])
+        proc = subprocess.Popen(command)
         while proc.poll() is None and len(list(folder.glob("p*.gz"))) < before + 8:
             time.sleep(0.01)
         time.sleep(rng.random() * 0.08)
@@ -56,7 +55,10 @@ def main() -> None:
         proc.wait()
         leftovers += len(list(folder.glob(".*.tmp")))
         progress.append(sum(b - a + 1 for r in land.landed(folder).values() for a, b in r))
-    subprocess.run([sys.executable, "-c", code], check=True)
+    subprocess.run(command, check=True)
+    listed = [n for line in (folder / "runs.jsonl").read_text().splitlines()
+              for n in orjson.loads(line)["names"]]
+    on_disk = sorted(p.name for p in folder.glob("p*.gz"))
     problems = land.check_contiguous(land.landed(folder))
     seen, rows = set(), 0
     for path in folder.glob("p*.gz"):
@@ -67,8 +69,9 @@ def main() -> None:
                 rows += 1
     out = {"messages_sent": sent, "kills": KILLS, "landed_after_each_kill": progress,
            "half_written_files_discarded": leftovers, "messages_landed": rows,
-           "distinct_offsets": len(seen), "gaps_or_overlaps": problems,
-           "passed": rows == sent == len(seen) and not problems}
+           "distinct_offsets": len(seen), "gaps_or_overlaps": problems, "files": len(on_disk),
+           "every_file_queued_for_upload_once": sorted(listed) == on_disk,
+           "passed": rows == sent == len(seen) and not problems and sorted(listed) == on_disk}
     save("kill_drill.json", out)
     print(out)
     shutil.rmtree(work)

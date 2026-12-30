@@ -12,7 +12,7 @@ I read seven real postings in December 2026. That is a small sample, so read it 
 | [Data Engineer, Snowflake](https://freehire.me/jobs/data-engineer-snowflake-islb73x4) | closed | dbt with tests and docs, data contracts, cost awareness |
 | [AbsenceSoft, Data Engineer](https://builtin.com/job/data-engineer/7584783) | closed | Data quality, lineage, support for AI workloads |
 
-For analyst roles I found mostly templates, not live postings. They stress SQL, a BI tool, Python and clear communication. This project answers with 19 SQL questions, a dashboard, an Excel pack and a one-page memo.
+For analyst roles I found mostly templates, not live postings. They stress SQL, a BI tool, Python and clear communication. This project answers with 20 SQL questions, a dashboard, an interactive report, an Excel pack, a forecast backtest and a one-page memo.
 
 ## Across the three projects
 | Skill | ClaimsLake | CartToCash | TokenLedger |
@@ -21,7 +21,7 @@ For analyst roles I found mostly templates, not live postings. They stress SQL, 
 | Ingestion | Weekly files | Monthly and daily files | **Kafka events, crash-safe landing** |
 | Transform | PySpark, Lakeflow | dbt on DuckDB | **dbt on Databricks, unit tests, enforced contract** |
 | Orchestration | Lakeflow Jobs | Airflow | Lakeflow Jobs with a dbt task |
-| Trust | Reconcile to files | Metric defined once | **Reconcile to counters and an invoice** |
+| Trust | Reconcile to files | Metric defined once | **Reconcile to counters and an invoice; every control proven to fail** |
 | Analysis | Spend per member | Retention, experiment | **Variance bridge, break-even, queue sizing, sensitivity** |
 | For finance | Dashboard | Memo | **Excel pack with live formulas** |
 

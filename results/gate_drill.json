@@ -1,0 +1,166 @@
+[
+ {
+  "damage": "nothing damaged",
+  "rules_checked": 7,
+  "expected_to_fail": [],
+  "failed": [],
+  "as_expected": true,
+  "publish_blocked": false
+ },
+ {
+  "damage": "one message lost",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "every_kafka_offset_once"
+  ],
+  "failed": [
+   "every_kafka_offset_once"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "one message stored twice",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "every_kafka_offset_once"
+  ],
+  "failed": [
+   "every_kafka_offset_once"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "one partition absent",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "every_kafka_offset_once"
+  ],
+  "failed": [
+   "every_kafka_offset_once"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "one event counted twice",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "charges_equal_events",
+   "no_day_over_counted"
+  ],
+  "failed": [
+   "charges_equal_events",
+   "no_day_over_counted"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "a December day missing",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "charges_equal_events",
+   "closed_months_complete",
+   "no_day_missing_value"
+  ],
+  "failed": [
+   "charges_equal_events",
+   "closed_months_complete",
+   "no_day_missing_value"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "a renamed model leaves one day of GPT-4 unpriced",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "charges_equal_events",
+   "no_day_missing_value"
+  ],
+  "failed": [
+   "charges_equal_events",
+   "no_day_missing_value"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "one charge off by a millionth of a dollar",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "charges_equal_events"
+  ],
+  "failed": [
+   "charges_equal_events"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "invoice bills 1% too many tokens on one line",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "invoice_explained"
+  ],
+  "failed": [
+   "invoice_explained"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "invoice uses a price that never existed",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "invoice_explained"
+  ],
+  "failed": [
+   "invoice_explained"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "invoice bills a model nobody used",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "invoice_explained"
+  ],
+  "failed": [
+   "invoice_explained"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "a closed month moved by one cent",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "charges_equal_events",
+   "closed_months_not_restated"
+  ],
+  "failed": [
+   "charges_equal_events",
+   "closed_months_not_restated"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ },
+ {
+  "damage": "a closed month vanished",
+  "rules_checked": 7,
+  "expected_to_fail": [
+   "charges_equal_events",
+   "closed_months_not_restated"
+  ],
+  "failed": [
+   "charges_equal_events",
+   "closed_months_not_restated"
+  ],
+  "as_expected": true,
+  "publish_blocked": true
+ }
+]

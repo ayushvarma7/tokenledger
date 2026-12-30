@@ -1,4 +1,5 @@
 {{ config(materialized='incremental', unique_key='event_id', incremental_strategy='merge') }}
+{%- set version = 'xxhash64(event_time, model, workload, status, input_tokens, output_tokens)' %}
 -- One row per event id, whatever the number of deliveries. For every id touched by the new load,
 -- all of its messages are read again, so the result does not depend on how loads were split.
 with affected as (
@@ -9,7 +10,9 @@ with affected as (
     {% endif %}
 ),
 messages as (
-    select s.* from {{ ref('stg_usage_message') }} s
+    select s.*, first_value(case when reject_reason is null then {{ version }} end) ignore nulls
+               over (partition by s.event_id order by arrival_time, kafka_offset) as first_version
+    from {{ ref('stg_usage_message') }} s
     left semi join affected a on a.event_id = s.event_id
 ),
 per_event as (
@@ -17,7 +20,9 @@ per_event as (
            count(*) as deliveries,
            count_if(reject_reason is null) as valid_deliveries,
            count(distinct case when reject_reason is null then
-               struct(event_time, model, workload, status, input_tokens, output_tokens) end) as versions,
+               {{ version }} end) as versions,
+           min(case when reject_reason is null and {{ version }} <> first_version then arrival_time end)
+               as conflict_known_at,
            min(reject_reason) as reject_reason,
            max(loaded_at) as last_loaded_at,
            min_by(struct(event_time, usage_date, arrival_time, team, session_id, workload, model,
@@ -31,5 +36,6 @@ select event_id, f.event_time, f.usage_date, f.arrival_time,
        f.input_tokens, f.output_tokens, f.latency_s, f.status, deliveries,
        case when valid_deliveries = 0 then reject_reason
             when versions > 1 then 'CONFLICTING_PAYLOAD' end as hold_reason,
+       conflict_known_at,
        last_loaded_at
 from per_event

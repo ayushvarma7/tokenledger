@@ -1,4 +1,4 @@
--- Failures that never cross the incident threshold: days in a row with at least 10% failed.
+-- Long stretches of failure: days in a row with at least 10% failed, inside or outside incidents.
 with d as (
     select usage_date, sum(requests) as requests, sum(failed_requests) as failed
     from ${published}.fct_usage_hourly group by 1

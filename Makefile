@@ -2,7 +2,7 @@ PY := .venv/bin/python
 WAREHOUSE = $(shell databricks warehouses list -o json | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['id'])")
 
 .PHONY: setup test download profile events kafka-up wave status score analysis local-analysis \
-	dashboard workbook charts deploy run drill rerun-drill incremental-check kafka-down
+	dashboard workbook charts report deploy run drill drills rerun-drill incremental-check kafka-down
 
 setup:
 	python3.12 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
@@ -27,17 +27,21 @@ status:
 score:
 	$(PY) scripts/score.py
 analysis: local-analysis
-	$(PY) analysis/run_questions.py
+	$(PY) analysis/run_questions.py && $(PY) analysis/forecast.py
 local-analysis:
 	$(PY) analysis/cache_sim.py && $(PY) analysis/latency.py && $(PY) analysis/rate_limit.py
 charts:
 	$(PY) dashboards/charts.py
 dashboard:
 	$(PY) scripts/check_dashboard.py
+report:
+	$(PY) dashboards/report.py
 workbook:
 	$(PY) finance/build_workbook.py
 drill:
 	$(PY) scripts/kill_drill.py
+drills:         ## damage the data on purpose, rebuild months as they closed
+	$(PY) scripts/gate_drill.py && $(PY) scripts/close_drill.py
 rerun-drill:
 	$(PY) scripts/rerun_drill.py
 incremental-check:

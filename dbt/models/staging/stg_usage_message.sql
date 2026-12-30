@@ -28,7 +28,5 @@ select t.*,
          when event_time is null or workload is null or t.model is null or status is null
               or input_tokens is null or output_tokens is null then 'MISSING_FIELD'
          when input_tokens < 0 or output_tokens < 0 then 'NEGATIVE_TOKENS'
-         when m.model is null then 'UNKNOWN_MODEL'
        end as reject_reason
 from typed t
-left join (select distinct model from {{ ref('price_book') }}) m on m.model = t.model

@@ -1,4 +1,4 @@
 assumption,gpt4_usd,gpt35_usd,calls_above_8k
-1 all GPT-4 at the 8K price (used here),44563.88,2918.01,8002
-2 only calls above 8K tokens at Turbo price,40743.36,2918.01,8002
-3 all GPT-4 at Turbo price,17077.59,2918.01,8002
+1 all GPT-4 at the 8K price (used here),44563.64,2917.94,8002
+2 only calls above 8K tokens at Turbo price,40743.13,2917.94,8002
+3 all GPT-4 at Turbo price,17077.5,2917.94,8002

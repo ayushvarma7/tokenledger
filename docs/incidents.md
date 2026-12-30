@@ -17,3 +17,19 @@ Real problems, in the order they happened. Each one led to a permanent check.
 ## 3. Publishing failed because candidates were views
 **Caught by:** Delta refused to clone a view. dbt builds views unless told otherwise.
 **Fix:** gold models are tables.
+
+## 4. A separate review found controls that could not fail
+Before release I had the code checked by an automated reviewer that had not seen how it was built. The numbers were right, but some controls would have missed real errors. Each fix has a test or drill that fails without it.
+
+| Weakness | What would have slipped through | Fix |
+|---|---|---|
+| Any price difference counted as "explained" | An invoice at ten times the price | A price difference is explained only when it equals a real earlier price in the price book for the first N days after a change |
+| Missing usage limited only by count over all months | A renamed model leaving a day of GPT-4 (about $1,100) unbilled | A second limit in dollars for every closed day and model |
+| Invoice lines were inner joined | A bill for a model nobody used | Left join; the whole line is unexplained |
+| A partition with no messages was not noticed | One sixth of the stream | The number of partitions is checked |
+| Closed months were inner joined to the last publish | A closed month disappearing | Full join |
+| Files landed just before a crash were never listed for upload | Lost usage, caught later as a gap | Each run lists every file not listed before |
+| Copies proven late changed a closed month | January moving in February | The closed month keeps its charge and an open month gets a credit |
+
+**Second catch:** after the credit rule was added, the gate refused to publish because January moved by $0.21. The rule had changed, not the data. The published tables were reset once, before release.
+**Lesson:** a check that has never failed is not yet a check. `scripts/gate_drill.py` now damages real data once for each kind of error.

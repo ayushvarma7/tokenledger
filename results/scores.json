@@ -37,24 +37,31 @@
   }
  ],
  "copied_requests": {
-  "correct": 1378018,
-  "wrongly_held": 0,
-  "missed": 1862,
+  "correct": 1378282,
+  "wrongly_held": 8,
+  "missed": 1598,
   "missed_but_held_anyway": 906,
-  "missed_and_billed": 956,
-  "missed_and_billed_usd": 1.28
+  "missed_and_billed": 692,
+  "missed_and_billed_usd": 0.97
  },
  "cost_by_method": {
   "every_message_usd": 49821.5369755,
   "unique_ids_usd": 49069.421473,
-  "ledger_usd": 47481.8939725
+  "ledger_usd": 47481.5797555
  },
  "day_model_groups": 457,
- "day_model_groups_that_differ": 0,
+ "day_model_groups_that_differ": 16,
+ "requests_that_differ": 684,
+ "requests_expected": 9245756,
+ "repeats_in_answer_key": 161275,
  "events_messages_repeated": {
   "events": 10632194,
   "messages": 10793469,
   "repeated": 161275
  },
- "requests_posted_as_corrections": 3311
+ "requests_posted_as_corrections": 3311,
+ "charges_credited_later": {
+  "requests": 396,
+  "usd": 0.526052
+ }
 }

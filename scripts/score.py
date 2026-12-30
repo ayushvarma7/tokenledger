@@ -24,6 +24,8 @@ QUERIES = {
                "count_if(deliveries > 1) as repeated from ${silver}.usage_event",
     "late": "select count(*) as events from ${gold}.billable_event "
             "where decision = 'BILLED' and posting_month > trunc(usage_date, 'MM')",
+    "credits": "select count(*) as requests, cast(sum(list_value_usd) as double) as usd "
+               "from ${gold}.billable_event where credit_month is not null",
     # The same list prices applied with less care, to show what each control is worth.
     "naive": """
         select cast(sum(b.list_value_usd * b.deliveries) as double) as every_message_usd,
@@ -79,26 +81,34 @@ def main() -> None:
                    * (case k.model when 'gpt-4' then 60 else 2 end)) / 1e6 end)
         from truth t anti join copied c using (event_id) join key k using (event_id)
         left join held h using (event_id)""").fetchone()
-    # Billed usage must equal the source minus copied days and held events, for every day and model.
+    # What should be billed comes from the source and the answer key alone, never from the platform:
+    # every request except damaged ones and copies. Differences are counted, not explained away.
     diff = con.execute("""
         with want as (select event_time::date as usage_date, model, count(*) as n,
                              sum(input_tokens + output_tokens) as tokens
-                      from key where event_id not in (select event_id from copied)
-                        and event_id not in (select event_id from held where event_id is not null)
-                      group by all),
+                      from key anti join truth using (event_id)
+                      where fault is null or not list_contains($damaged, fault) group by all),
              have as (select usage_date, model, sum(n) as n, sum(tokens) as tokens
                       from daily group by all)
         select count(*), count(*) filter (w.n is distinct from h.n
-                                          or w.tokens is distinct from h.tokens)
-        from want w full join have h using (usage_date, model)""").fetchone()
+                                          or w.tokens is distinct from h.tokens),
+               sum(abs(coalesce(w.n, 0) - coalesce(h.n, 0))), sum(w.n)
+        from want w full join have h using (usage_date, model)""",
+                       {"damaged": list(EXPECTED)}).fetchone()
+    # Every delivery must be counted: the stream has one extra message per duplicate or conflict.
+    sent_twice = con.execute("select count(*) from key where fault in ('duplicate', 'conflict')"
+                             ).fetchone()[0]
     out = {"faults": rows, "copied_requests": {"correct": tp, "wrongly_held": fp, "missed": fn,
                                "missed_but_held_anyway": slipped[0],
                                "missed_and_billed": slipped[1],
                                "missed_and_billed_usd": round(slipped[2], 2)},
            "cost_by_method": got["naive"].to_pylist()[0],
            "day_model_groups": diff[0], "day_model_groups_that_differ": diff[1],
+           "requests_that_differ": int(diff[2]), "requests_expected": int(diff[3]),
+           "repeats_in_answer_key": sent_twice,
            "events_messages_repeated": got["repeats"].to_pylist()[0],
-           "requests_posted_as_corrections": got["late"].to_pylist()[0]["events"]}
+           "requests_posted_as_corrections": got["late"].to_pylist()[0]["events"],
+           "charges_credited_later": got["credits"].to_pylist()[0]}
     save("scores.json", out)
     for k, v in out.items():
         print(k, v)

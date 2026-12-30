@@ -3,14 +3,16 @@
  "kills": 5,
  "landed_after_each_kill": [
   90000,
-  180000,
-  300000,
-  380000,
-  490000
+  170000,
+  280000,
+  360000,
+  460000
  ],
- "half_written_files_discarded": 4,
+ "half_written_files_discarded": 3,
  "messages_landed": 1200000,
  "distinct_offsets": 1200000,
  "gaps_or_overlaps": [],
+ "files": 123,
+ "every_file_queued_for_upload_once": true,
  "passed": true
 }

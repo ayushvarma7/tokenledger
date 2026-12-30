@@ -1,5 +1,5 @@
 workload,model,cost_usd,share_of_cost,most_batch_could_save_usd
-api,gpt-4,36617.32,0.7712,18308.66
-chat,gpt-4,7946.56,0.1674,0.00
-api,gpt-3.5-turbo,2644.75,0.0557,1322.37
+api,gpt-4,36617.17,0.7712,18308.58
+chat,gpt-4,7946.48,0.1674,0.00
+api,gpt-3.5-turbo,2644.67,0.0557,1322.34
 chat,gpt-3.5-turbo,273.26,0.0058,0.00

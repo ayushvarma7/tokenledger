@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenLedger: can you trust an AI bill?</title>
+<style>
+:root{color-scheme:light;--page:#f6f7f9;--card:#fff;--ink:#191919;--soft:#5f6368;--line:#e4e6ea;--s1:#257de0;--s2:#f47230;--s3:#00b894;--wash:#eef4fc;--good:#0a7d1c;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#101113;--card:#191919;--ink:#efefef;--soft:#a3a6ab;--line:#303236;--s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:#1b2635;--good:#4cc764;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--page:#101113;--card:#191919;--ink:#efefef;--soft:#a3a6ab;--line:#303236;--s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:#1b2635;--good:#4cc764;--bad:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 64px}
+header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:20px;line-height:1.3;margin:0 0 4px}
+p{margin:0 0 12px;max-width:72ch}
+.soft,.sub{color:var(--soft)}.sub{font-size:14px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 16px}
+.card,.tile{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.tile{padding:14px 16px}.tile b{display:block;font-size:26px;line-height:1.2;font-weight:650}.tile span{font-size:13px;color:var(--soft)}
+.card{padding:22px;margin-bottom:16px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two .card{margin-bottom:16px}
+button,select{white-space:nowrap;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--wash);border-color:var(--s1)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin:0 0 8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.plot{position:relative}svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--soft);font-size:12px;font-family:inherit}svg .strong{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgb(0 0 0/.14);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--soft)}
+.scroll{overflow:auto;max-height:320px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}th{font-weight:600;color:var(--soft);text-align:left}
+th,td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums}
+label{display:block;font-size:14px;margin:0 0 14px}label output{font-weight:600;float:right}input[type=range]{width:100%;accent-color:var(--s1);margin:4px 0 0}
+.check{display:inline-flex;gap:7px;align-items:center;margin-right:18px}.check input{accent-color:var(--s1)}
+.verdict{font-size:30px;font-weight:650;line-height:1.2}.ok{color:var(--good)}.no{color:var(--bad)}
+.note{background:var(--wash);border-radius:8px;padding:12px 14px;font-size:14px;margin:0}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:0}h1{font-size:27px}.card{padding:16px}main{padding-top:24px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Can you trust an AI bill?</h1>
+<p>TokenLedger meters 10.6 million real ChatGPT and GPT-4 requests from raw event to invoice: each request counted once, priced on its own day, and reconciled.</p></div>
+<button id="theme" type="button">Dark mode</button></header>
+<div class="tiles" id="tiles"></div>
+
+<section class="card"><h2>Spending comes in bursts, almost all of it GPT-4</h2>
+<p class="sub">Metered cost per day at list price. No data exists for March to 12 June 2024. The ten copied days in January are held back.</p>
+<div class="bar" id="ranges"></div><div class="key" id="k-daily"></div><div class="plot" id="daily"></div>
+<details><summary>Show as table</summary><div class="scroll" id="t-daily"></div></details></section>
+
+<div class="two">
+<section class="card"><h2>Ten January days were copies</h2>
+<p class="sub">Requests per day, January 2024. The copies carry new row positions, so removing duplicate ids misses them.</p>
+<div class="key" id="k-jan"></div><div class="plot" id="jan"></div>
+<details><summary>Show as table</summary><div class="scroll" id="t-jan"></div></details></section>
+<section class="card"><h2>Most tokens are cheap</h2>
+<p class="sub">Share of billed tokens against share of cost.</p>
+<div class="key" id="k-share"></div><div class="plot" id="share"></div>
+<details><summary>Show as table</summary><div class="scroll" id="t-share"></div></details></section>
+</div>
+
+<section class="card"><h2>Try it: does a cheaper model pay off?</h2>
+<p class="sub">Move GPT-4 API calls to GPT-3.5. The logs hold no answer quality, so you set how often the cheaper model is wrong and what a mistake costs.</p>
+<div class="two" style="gap:28px"><div>
+<div style="margin-bottom:14px" id="sizes"></div>
+<label>Extra mistakes per 100 calls <output id="o-rate"></output><input id="rate" type="range" min="0" max="10" step="0.5" value="1"></label>
+<label>Cost of one mistake <output id="o-cost"></output><input id="cost" type="range" min="0" max="5" step="0.05" value="1"></label>
+<label>GPT-4 price those calls paid<select id="gpt4" style="display:block;margin-top:6px;width:100%"><option value="gpt4_usd">GPT-4 8K: $30 in, $60 out per 1M</option><option value="gpt4_turbo_usd">GPT-4 Turbo: $10 in, $30 out per 1M</option></select></label>
+</div><div aria-live="polite"><div class="soft" style="font-size:14px">Net result over the eight months</div><div class="verdict" id="net"></div><div id="calc" style="margin-top:12px"></div></div></div></section>
+
+<div class="two">
+<section class="card"><h2>A small cache can cost more than none</h2>
+<p class="sub">Input cost against no caching, by cache size (512-token blocks). Simulated on public Mooncake traces; reads cost 0.10x, writes 1.25x.</p>
+<div class="key" id="k-cache"></div><div class="plot" id="cache"></div>
+<details><summary>Show as table</summary><div class="scroll" id="t-cache"></div></details></section>
+<section class="card"><h2>Next week's cost is hard to forecast</h2>
+<p class="sub" id="fc-sub"></p>
+<div class="key" id="k-fc"></div><div class="plot" id="fc"></div>
+<details><summary>Compare methods</summary><div class="scroll" id="t-fc"></div></details></section>
+</div>
+
+<section class="card"><h2>Every publish rule was made to fail</h2>
+<p class="sub">The publish gate was run on the real tables with one thing damaged at a time. Undamaged data must pass; each kind of damage must be stopped.</p>
+<div class="scroll" style="max-height:none" id="t-gate"></div></section>
+
+<section class="card"><h2>A closed month never moves</h2>
+<p class="sub">Each month was rebuilt from only the messages that had arrived on the day it closed, then compared with the final ledger. Later usage and credits go to the open month.</p>
+<div class="scroll" style="max-height:none" id="t-close"></div></section>
+
+<section class="card"><h2>What is real and what is not</h2>
+<p>Times, models, tokens, sessions, latency and failures are real, from the public BurstGPT trace (CC BY 4.0, <a href="https://arxiv.org/abs/2401.17644" style="color:var(--s1)">Wang et al.</a>). Teams, budgets, the provider invoice and the delivery faults are generated. Dollars are list-price valuations, not what anyone paid.</p>
+<p class="note" id="price-note"></p></section>
+</main>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const usd=(v,d=0)=>(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const int=v=>Math.round(v).toLocaleString("en-US"),pct=(v,d=0)=>(v*100).toFixed(d)+"%";
+const short=v=>v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e4?Math.round(v/1e3)+"K":int(v);
+const day=s=>new Date(s+"T00:00:00Z"),nice=s=>day(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const el=(p,t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};
+const key=(id,items)=>{$(id).innerHTML=items.map(([c,t])=>`<span><i style="background:var(--${c})"></i>${t}</span>`).join("")};
+const table=(id,head,body)=>{$(id).innerHTML="<table><thead><tr>"+head.map((h,i)=>`<th${i&&h[1]?' class="n"':""}>${h[0]}</th>`).join("")+"</tr></thead><tbody>"+body.map(r=>"<tr>"+r.map((c,i)=>`<td${i&&head[i][1]?' class="n"':""}>${c}</td>`).join("")+"</tr>").join("")+"</tbody></table>"};
+const ticks=max=>{const r=max/4,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=r),o=[];for(let v=0;v<=max+s*.99;v+=s)o.push(v);return o};
+function frame(id,W,H,m,max,fmt){const box=$(id);box.innerHTML="";const s=el(box,"svg",{viewBox:`0 0 ${W} ${H}`,role:"img"}),t=ticks(max),top=t[t.length-1],y=v=>H-m.b-(H-m.b-m.t)*v/top;
+ for(const v of t){el(s,"line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:"var(--line)"});el(s,"text",{x:m.l-8,y:y(v)+4,"text-anchor":"end"},fmt(v))}
+ const tip=document.createElement("div");tip.className="tip";box.append(tip);
+ const show=(px,py,html)=>{tip.innerHTML=html;tip.style.display="block";const k=box.clientWidth/W,w=tip.offsetWidth;let x=px*k+12;if(x+w>box.clientWidth)x=Math.max(0,px*k-w-12);tip.style.left=x+"px";tip.style.top=Math.max(0,py*k-10)+"px"};
+ return{s,y,show,hide:()=>tip.style.display="none"}}
+const col=(s,x,w,y0,y1,c)=>{const h=y0-y1;if(h<=.2)return;const r=Math.min(4,w/2,h);el(s,"path",{d:`M${x} ${y0}V${y1+r}Q${x} ${y1} ${x+r} ${y1}H${x+w-r}Q${x+w} ${y1} ${x+w} ${y1+r}V${y0}Z`,fill:`var(--${c})`})};
+const near=(s,W,H,xs,on,off)=>{const h=el(s,"rect",{x:0,y:0,width:W,height:H,fill:"transparent"}),ln=el(s,"line",{y1:0,y2:H-26,stroke:"var(--soft)",visibility:"hidden"});
+ h.addEventListener("pointermove",e=>{const r=s.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;let b=0;xs.forEach((x,i)=>{if(Math.abs(x-px)<Math.abs(xs[b]-px))b=i});ln.setAttribute("x1",xs[b]);ln.setAttribute("x2",xs[b]);ln.setAttribute("visibility","visible");on(b,xs[b])});
+ h.addEventListener("pointerleave",()=>{ln.setAttribute("visibility","hidden");off()})};
+
+const total=D.scores.cost_by_method.ledger_usd,g4=D.price[0].gpt4_usd;
+$("tiles").innerHTML=[[usd(total),"metered cost at list price"],[pct(g4/total),"of cost is GPT-4"],[pct(D.copied.overstatement),"January overstatement from copied days"],[usd(D.bridge.reduce((a,r)=>a+Math.abs(r.unexplained_usd),0),2),`unexplained of ${usd(D.bridge.reduce((a,r)=>a+r.invoice_usd-r.metered_usd,0))} invoice difference`]].map(([b,t])=>`<div class="tile"><b>${b}</b><span>${t}</span></div>`).join("");
+
+key("k-daily",[["s1","GPT-4"],["s2","GPT-3.5"]]);
+const spans={"All":["2023-11-01","2024-09-30"],"Nov to Feb":["2023-11-01","2024-02-29"],"Jun to Sep":["2024-06-13","2024-09-30"]};
+function daily(name){const [a,b]=spans[name].map(day),R=D.daily.filter(r=>day(r[0])>=a&&day(r[0])<=b),W=Math.max(320,$("daily").clientWidth),H=280,m={l:52,r:4,t:8,b:26},f=frame("daily",W,H,m,Math.max(...R.map(r=>r[1]+r[2])),v=>usd(v)),n=(b-a)/864e5+1,step=(W-m.l-m.r)/n,x=d=>m.l+step*(day(d)-a)/864e5,w=Math.max(1.6,Math.min(24,step-Math.min(2,step*.3)));
+ f.s.setAttribute("aria-label","Metered cost per day, GPT-4 and GPT-3.5");
+ for(let d=new Date(a);d<=b;d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)))if((d.getUTCDate()===1||+d===+a)&&(W>=600||d.getUTCMonth()%2===0||n<150))el(f.s,"text",{x:x(d.toISOString().slice(0,10)),y:H-6},d.toLocaleDateString("en-GB",{month:"short",year:d.getUTCMonth()===0?"2-digit":undefined,timeZone:"UTC"}));
+ if(name==="All"){const x0=x("2024-03-01"),x1=x("2024-06-13");el(f.s,"text",{x:(x0+x1)/2,y:f.y(0)-12,"text-anchor":"middle"},"no data in the source")}
+ for(const r of R){col(f.s,x(r[0]),w,f.y(r[2]),f.y(r[1]+r[2]),"s1");if(r[2]>0)el(f.s,"rect",{x:x(r[0]),width:w,y:f.y(r[2]),height:Math.max(.5,f.y(0)-f.y(r[2])),fill:"var(--s2)"})}
+ near(f.s,W,H,R.map(r=>x(r[0])+w/2),(i,px)=>{const r=R[i];f.show(px,20,`<b>${nice(r[0])}</b><br>${r[5]?"Copied day, held back<br>":""}GPT-4 ${usd(r[1],2)}<br>GPT-3.5 ${usd(r[2],2)}<br>${int(r[3])} requests, ${pct(r[4]/r[3],1)} failed`)},f.hide);
+ [...$("ranges").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===name))}
+for(const n in spans){const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>daily(n);$("ranges").append(b)}
+daily("All");
+{let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w){w=innerWidth;daily([...$("ranges").children].find(b=>b.getAttribute("aria-pressed")==="true").textContent)}})}
+table("t-daily",[["Day"],["GPT-4",1],["GPT-3.5",1],["Requests",1],["Failed",1]],D.daily.map(r=>[nice(r[0])+(r[5]?" (copied)":""),usd(r[1],2),usd(r[2],2),int(r[3]),int(r[4])]));
+
+{key("k-jan",[["s1","First appearance"],["s2","Copied"]]);const W=490,H=250,m={l:44,r:4,t:8,b:26},J=D.january,f=frame("jan",W,H,m,Math.max(...J.map(r=>r.requests)),short),st=(W-m.l-m.r)/J.length;
+ f.s.setAttribute("aria-label","Requests per day in January 2024, copied days marked");
+ J.forEach((r,i)=>{col(f.s,m.l+i*st+1,st-2,f.y(0),f.y(r.requests),r.copied?"s2":"s1");if(i%5===0)el(f.s,"text",{x:m.l+i*st+st/2,y:H-6,"text-anchor":"middle"},+r.day.slice(-2))});
+ near(f.s,W,H,J.map((r,i)=>m.l+i*st+st/2),(i,px)=>f.show(px,20,`<b>${nice(J[i].day)}</b><br>${int(J[i].requests)} requests${J[i].copied?"<br>copied from an earlier day":""}`),f.hide);
+ table("t-jan",[["Day"],["Requests",1],["Copied"]],J.map(r=>[nice(r.day),int(r.requests),r.copied?"yes":""]))}
+
+{key("k-share",[["s1","Share of cost"],["s2","Share of tokens"]]);const W=490,H=250,L=112,s=el($("share"),"svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Share of tokens against share of cost by model and direction"}),k=(W-L-48);
+ D.shares.forEach((r,i)=>{const y=6+i*61,n=(r.model==="gpt-4"?"GPT-4 ":"GPT-3.5 ")+r.token_direction.toLowerCase();el(s,"text",{x:L-10,y:y+26,"text-anchor":"end"},n);
+  [[r.share_of_cost,"s1",0],[r.share_of_tokens,"s2",22]].forEach(([v,c,dy])=>{const w=Math.max(2,k*v/.7);el(s,"path",{d:`M${L} ${y+dy}h${Math.max(0,w-4)}q4 0 4 4v12q0 4 -4 4h-${Math.max(0,w-4)}z`,fill:`var(--${c})`});el(s,"text",{x:L+w+7,y:y+dy+15,class:"strong"},pct(v))})});
+ table("t-share",[["Flow"],["Tokens",1],["Cost",1]],D.shares.map(r=>[r.model+" "+r.token_direction.toLowerCase(),short(r.tokens),usd(r.cost_usd,2)]))}
+
+{const names=["Small","Medium","Large"],hint=["up to 500 in, 50 out","up to 2,000 in, 300 out","everything else"];
+ $("sizes").innerHTML=D.routing.map((r,i)=>`<label class="check" title="${hint[i]}"><input type="checkbox" data-i="${i}" ${i<2?"checked":""}>${names[i]} (${short(r.requests)})</label>`).join("");
+ const calc=()=>{const on=[...document.querySelectorAll("#sizes input")].filter(c=>c.checked).map(c=>D.routing[c.dataset.i]),p=$("gpt4").value,sum=k=>on.reduce((a,r)=>a+r[k],0),rate=+$("rate").value/100,cost=+$("cost").value,n=sum("requests"),save=sum(p)-sum("gpt35_usd"),bad=n*rate*cost,net=save-bad;
+  $("o-rate").textContent=(rate*100).toFixed(1);$("o-cost").textContent=usd(cost,2);
+  $("net").textContent=n?(net>=0?"Saves ":"Loses ")+usd(Math.abs(net)):"Pick a call size";$("net").className="verdict "+(n?(net>=0?"ok":"no"):"");
+  table("calc",[["Step"],["Amount",1]],[["Calls moved",int(n)],["Saved on tokens",usd(save)],[`Cost of ${int(n*rate)} extra mistakes`,usd(-bad)],["Pays off while a mistake costs less than",n&&rate?usd(save/n/rate,2):"any amount"]])};
+ document.querySelectorAll("#sizes input,#rate,#cost,#gpt4").forEach(e=>e.addEventListener("input",calc));calc()}
+
+{const T=[["conversation","s1","Conversation"],["toolagent","s2","Tools and agents"],["synthetic","s3","Synthetic mix"]],sizes=[...new Set(D.cache.map(r=>r.cached_blocks))],W=490,H=260,m={l:44,r:14,t:8,b:40};key("k-cache",T.map(t=>[t[1],t[2]]));
+ const f=frame("cache",W,H,m,1.25,v=>pct(v)),x=i=>m.l+16+i*(W-m.l-m.r-32)/(sizes.length-1);f.s.setAttribute("aria-label","Input cost relative to no cache, by cache size and trace");
+ el(f.s,"line",{x1:m.l,x2:W-m.r,y1:f.y(1),y2:f.y(1),stroke:"var(--soft)","stroke-width":1.5,"stroke-dasharray":"6 4"});el(f.s,"text",{x:W-m.r,y:f.y(1)-7,"text-anchor":"end"},"no cache, 100%");
+ sizes.forEach((v,i)=>el(f.s,"text",{x:x(i),y:H-22,"text-anchor":"middle"},v==="unlimited"?v:short(v)));el(f.s,"text",{x:(W+m.l)/2,y:H-4,"text-anchor":"middle"},"cached blocks");
+ const get=(t,v)=>D.cache.find(r=>r.trace===t&&r.cached_blocks===v);
+ for(const [t,c] of T){const P=sizes.map((v,i)=>[x(i),f.y(get(t,v).input_cost_with_write_fee)]);el(f.s,"path",{d:"M"+P.map(p=>p.join(" ")).join("L"),fill:"none",stroke:`var(--${c})`,"stroke-width":2,"stroke-linejoin":"round"});P.forEach(p=>el(f.s,"circle",{cx:p[0],cy:p[1],r:4.5,fill:`var(--${c})`,stroke:"var(--card)","stroke-width":2}))}
+ near(f.s,W,H-14,sizes.map((v,i)=>x(i)),(i,px)=>f.show(px,30,`<b>${typeof sizes[i]==="number"?int(sizes[i])+" blocks":"unlimited"}</b><br>`+T.map(([t,c,n])=>{const r=get(t,sizes[i]);return`${n}: ${pct(r.input_cost_with_write_fee)} (hits ${pct(r.hit_share)})`}).join("<br>")),f.hide);
+ table("t-cache",[["Trace"],["Blocks",1],["Hit share",1],["Cost",1]],D.cache.map(r=>[r.trace,typeof r.cached_blocks==="number"?int(r.cached_blocks):r.cached_blocks,pct(r.hit_share,1),pct(r.input_cost_with_write_fee,1)]))}
+
+{const F=D.forecast,best=F.methods.find(r=>r.method===F.lowest_error),B=D.backtest.filter(r=>r.origin>="2024-06-01"),W=490,H=260,m={l:52,r:8,t:8,b:26};
+ $("fc-sub").textContent=`Cost of the next 7 days, June to September 2024. The best of ${F.methods.length} simple methods (${best.method}) is off by ${pct(best.error_share_of_cost)} of cost over ${F.forecasts} test forecasts, so cap spend rather than plan on a forecast.`;
+ key("k-fc",[["s1","Actual"],["s2","Forecast"]]);const f=frame("fc",W,H,m,Math.max(...B.map(r=>Math.max(r.actual_usd,r.forecast_usd))),v=>usd(v)),a=day(B[0].origin),n=day(B[B.length-1].origin)-a,x=r=>m.l+(W-m.l-m.r)*(day(r.origin)-a)/n;f.s.setAttribute("aria-label","Actual and forecast cost of the next seven days");
+ for(const [k,c] of [["forecast_usd","s2"],["actual_usd","s1"]])el(f.s,"path",{d:"M"+B.map(r=>x(r)+" "+f.y(r[k])).join("L"),fill:"none",stroke:`var(--${c})`,"stroke-width":2,"stroke-linejoin":"round"});
+ for(const d of ["2024-07-01","2024-08-01","2024-09-01"])el(f.s,"text",{x:x({origin:d}),y:H-6,"text-anchor":"middle"},day(d).toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"}));
+ near(f.s,W,H,B.map(x),(i,px)=>f.show(px,20,`<b>7 days from ${nice(B[i].origin)}</b><br>Actual ${usd(B[i].actual_usd)}<br>Forecast ${usd(B[i].forecast_usd)}`),f.hide);
+ table("t-fc",[["Method"],["Error, share of cost",1],["Against last week again (95% interval)",1]],F.methods.map(r=>[r.method,pct(r.error_share_of_cost),r.against_last_week_again===0&&r.interval_95[0]===0?"baseline":`${pct(r.against_last_week_again,1)} (${pct(r.interval_95[0],1)} to ${pct(r.interval_95[1],1)})`]))}
+
+const RULE={every_kafka_offset_once:"every message once",no_day_over_counted:"no day over-counted",no_day_missing_value:"no day missing value",closed_months_complete:"closed months complete",charges_equal_events:"charges equal events",invoice_explained:"invoice explained",closed_months_not_restated:"closed months unchanged"};
+table("t-gate",[["Damage"],["Rules that stopped it"],["Published?"]],D.gate_drill.map(r=>[r.damage[0].toUpperCase()+r.damage.slice(1),r.failed.map(x=>RULE[x]).join(", ")||"none",r.publish_blocked?'<span class="no">Blocked</span>':'<span class="ok">Allowed</span>']));
+table("t-close",[["Month"],["Closed on"],["Cost at close",1],["Cost now",1],["Rows that differ",1]],D.close.map(r=>[day(r.month).toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}),nice(r.closed_on),usd(+r.at_close_usd,2),usd(+r.final_usd,2),int(r.rows_that_differ)]));
+$("price-note").textContent=`The logs say only "GPT-4". If every one of those calls had used the cheaper Turbo price, GPT-4 cost would be ${usd(D.price[2].gpt4_usd)} instead of ${usd(D.price[0].gpt4_usd)}. GPT-4 would still be ${pct(D.price[2].gpt4_usd/(D.price[2].gpt4_usd+D.price[2].gpt35_usd))} of cost.`;
+const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches,lab=()=>$("theme").textContent=isDark()?"Light mode":"Dark mode";
+$("theme").onclick=()=>{document.documentElement.dataset.theme=isDark()?"light":"dark";lab()};lab();
+</script>
+</body>
+</html>

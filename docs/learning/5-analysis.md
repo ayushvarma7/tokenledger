@@ -1,7 +1,7 @@
 # 5. Analysis
 
 ## What we built
-Nineteen SQL questions on published tables, plus three studies in Python: caching, latency and rate limits.
+Twenty SQL questions on published tables, plus three studies in Python: caching, latency and rate limits.
 
 ## What to remember
 - Share of tokens and share of cost tell opposite stories. Always ask which one a claim uses.

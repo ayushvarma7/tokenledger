@@ -8,7 +8,7 @@ models:
       - {name: arrival_time, data_tests: [not_null]}
       - name: reject_reason
         data_tests:
-          - accepted_values: {arguments: {values: [UNREADABLE, MISSING_FIELD, NEGATIVE_TOKENS, UNKNOWN_MODEL]}}
+          - accepted_values: {arguments: {values: [UNREADABLE, MISSING_FIELD, NEGATIVE_TOKENS]}}
   - name: usage_event
     description: One row per event id after removing repeat deliveries.
     columns:

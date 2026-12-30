@@ -1,5 +1,6 @@
 -- Why did cost change from one month to the next: price, volume or mix?
 -- volume: same mix and price, more tokens. mix: shift between models and directions at old prices.
+-- June has 18 days of data, so the July row is not like for like and part of its volume is coverage.
 -- February to June 2024 is skipped because the trace has no data in between.
 with m as (
     select trunc(usage_date, 'MM') as usage_month, model, token_direction, cast(sum(tokens) as double) as q,

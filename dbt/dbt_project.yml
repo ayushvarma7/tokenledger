@@ -11,6 +11,8 @@ vars:
   catalog: workspace
   billing_timezone: Asia/Shanghai
   close_days: 3
+  max_missing_usd: 5         # unread usage allowed per day and model
+  kafka_partitions: 6        # same as config.yaml
   replay_min_share: 0.95     # share of the smaller day that must repeat before a day is held
   replay_min_requests: 1000
   alert_floor_usd: 5
@@ -26,6 +28,6 @@ seeds:
   tokenledger:
     +schema: silver
     price_book:
-      +column_types: {effective_from: date, effective_to: date, input_per_1m: "decimal(18,6)", output_per_1m: "decimal(18,6)"}
+      +column_types: {effective_from: date, effective_to: date, added_on: date, input_per_1m: "decimal(18,6)", output_per_1m: "decimal(18,6)"}
     team:
       +column_types: {monthly_budget_usd: "decimal(18,2)"}

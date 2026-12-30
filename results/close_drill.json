@@ -1,0 +1,66 @@
+[
+ {
+  "month": "2023-11-01",
+  "closed_on": "2023-12-04",
+  "at_close_usd": "4248.300545500",
+  "final_usd": "4248.300545500",
+  "rows": 1778,
+  "rows_that_differ": 0
+ },
+ {
+  "month": "2023-12-01",
+  "closed_on": "2024-01-04",
+  "at_close_usd": "3824.247247000",
+  "final_usd": "3824.247247000",
+  "rows": 2210,
+  "rows_that_differ": 0
+ },
+ {
+  "month": "2024-01-01",
+  "closed_on": "2024-02-04",
+  "at_close_usd": "2428.036176000",
+  "final_usd": "2428.036176000",
+  "rows": 1854,
+  "rows_that_differ": 0
+ },
+ {
+  "month": "2024-02-01",
+  "closed_on": "2024-03-04",
+  "at_close_usd": "923.158076500",
+  "final_usd": "923.158076500",
+  "rows": 1576,
+  "rows_that_differ": 0
+ },
+ {
+  "month": "2024-06-01",
+  "closed_on": "2024-07-04",
+  "at_close_usd": "2002.481975000",
+  "final_usd": "2002.481975000",
+  "rows": 1404,
+  "rows_that_differ": 0
+ },
+ {
+  "month": "2024-07-01",
+  "closed_on": "2024-08-04",
+  "at_close_usd": "8699.928382000",
+  "final_usd": "8699.928382000",
+  "rows": 2622,
+  "rows_that_differ": 0
+ },
+ {
+  "month": "2024-08-01",
+  "closed_on": "2024-09-04",
+  "at_close_usd": "6315.523428000",
+  "final_usd": "6315.523428000",
+  "rows": 2622,
+  "rows_that_differ": 0
+ },
+ {
+  "month": "2024-09-01",
+  "closed_on": "2024-10-04",
+  "at_close_usd": "19031.293290500",
+  "final_usd": "19031.293290500",
+  "rows": 2628,
+  "rows_that_differ": 0
+ }
+]

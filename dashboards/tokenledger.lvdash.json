@@ -32,7 +32,7 @@
    "name": "bridge",
    "displayName": "bridge",
    "queryLines": [
-    "select date_format(billing_month, 'yyyy-MM') as month,\n            stack(3, 'Copied days', double(copied_days_usd),\n            'Held or unreadable', double(held_or_unreadable_usd),\n            'Old price charged', double(old_price_usd)) as (cause, usd)\n            from (-- Why is the provider invoice higher than metered cost?\nselect billing_month, round(sum(invoice_usd), 2) as invoice_usd, round(sum(metered_usd), 2) as metered_usd,\n       round(sum(copied_days_usd), 2) as copied_days_usd, round(sum(held_or_unreadable_usd), 2) as held_or_unreadable_usd,\n       round(sum(price_usd), 2) as old_price_usd, round(sum(unexplained_volume_usd), 4) as unexplained_usd\nfrom workspace.tokenledger_published.recon_invoice group by 1 order by 1)"
+    "select date_format(billing_month, 'yyyy-MM') as month,\n            stack(3, 'Copied days', double(copied_days_usd),\n            'Held or unreadable', double(held_usd + unreadable_usd),\n            'Old price charged', double(old_price_usd)) as (cause, usd)\n            from (-- Why is the provider invoice higher than metered cost?\nselect billing_month, round(sum(invoice_usd), 2) as invoice_usd, round(sum(metered_usd), 2) as metered_usd,\n       round(sum(copied_days_usd), 2) as copied_days_usd, round(sum(held_usd), 2) as held_usd,\n       round(sum(unreadable_usd), 2) as unreadable_usd,\n       round(sum(old_price_usd), 2) as old_price_usd, max(old_price_until) as old_price_until,\n       round(sum(unexplained_usd), 4) as unexplained_usd\nfrom workspace.tokenledger_published.recon_invoice group by 1 order by 1)"
    ]
   },
   {

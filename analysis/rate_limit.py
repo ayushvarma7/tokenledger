@@ -18,7 +18,7 @@ from common import RESULTS, connect, source_table
 
 
 def queue(tokens: np.ndarray, limit: float) -> tuple[float, float]:
-    """Share of tokens that wait over one minute, and the longest wait in minutes."""
+    """Share of tokens pushed past the minute they arrived in, and the longest wait in minutes."""
     backlog, waited, longest = 0.0, 0.0, 0.0
     for t in tokens:
         backlog += t

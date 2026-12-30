@@ -38,7 +38,7 @@ def datasets(p: str, g: str, ops: str) -> dict[str, str]:
         "turns": sql("q05_conversation_growth", p, g),
         "bridge": f"""select date_format(billing_month, 'yyyy-MM') as month,
             stack(3, 'Copied days', double(copied_days_usd),
-            'Held or unreadable', double(held_or_unreadable_usd),
+            'Held or unreadable', double(held_usd + unreadable_usd),
             'Old price charged', double(old_price_usd)) as (cause, usd)
             from ({sql('q10_invoice_bridge', p, g)})""",
         "copied": f"""select usage_date, copy_of_date, copied_requests,

@@ -24,7 +24,7 @@ Ten days in the source repeat an earlier day second for second under new ids. A 
 The trace maintainers state the time zone. Months, days and month close all use it. Using UTC would move eight hours of usage at every month end.
 
 ## 8. Late usage never reopens a closed month
-A month closes three days after it ends. Later arrivals post to the month they arrive in, marked `Correction`. Finance can then rely on a closed month, and usage still reaches the ledger. The gate fails if a closed month's total ever changes.
+A month closes three days after it ends. Later arrivals post to the month they arrive in, marked `Correction`. Finance can then rely on a closed month, and usage still reaches the ledger. The gate fails if a closed month's total ever changes. When proof that a charge was wrong (a copied day or a conflicting message) arrives after the close, the closed month keeps the charge and the open month gets a credit. `scripts/close_drill.py` rebuilds every month from only the messages that had arrived at its close and compares all rows with the final ledger.
 
 ## 9. Prices are list prices with dates
 Usage is priced on its own day from `dbt/seeds/price_book.csv`. The trace names only "ChatGPT" and "GPT-4", so I assume GPT-3.5 workloads moved to each new version on its release day and that all GPT-4 calls used the 8K price. Some calls exceed 8K tokens, so GPT-4 cost is approximate. The result is a valuation, not what the operators paid. Sources: [prices.md](prices.md).
@@ -33,7 +33,7 @@ Usage is priced on its own day from `dbt/seeds/price_book.csv`. The trace names 
 All money goes through `usd()`. Dividing a decimal in Spark can silently cut it to six places (incident 1).
 
 ## 11. Publish by clone, after the gate
-dbt writes candidate tables. Only when all six checks pass are they cloned to the published schema that people read. The 12 tables are cloned in parallel but not as one transaction, so for some seconds a reader could see old and new versions side by side.
+dbt writes candidate tables. Only when all seven checks pass are they cloned to the published schema that people read. The 12 tables are cloned in parallel but not as one transaction, so for some seconds a reader could see old and new versions side by side.
 
 ## 12. Alerts use event time
 A spend alert on arrival time fires when held-back telemetry is released, which is an outage in the monitoring, not in the spending. Windows are placed by when the call happened and wait ten minutes for stragglers. Measured gain: all 10 false alerts after maintenance disappear, but overall it is modest (false alerts 16 to 6, missed 17 to 13).
@@ -46,3 +46,12 @@ ClaimsLake already shows PySpark and Lakeflow pipelines. Billing rules are mostl
 
 ## 15. What is generated
 Team, budget, invoice and every delivery fault. Time, model, tokens, workload, sessions, latency and failures are as published.
+
+## 16. An invoice difference needs a named cause
+Copied days, conflicting messages, damaged messages and an old price are each measured on their own. Damaged messages have no value of their own, so they are the gap to the gateway counters, and the gate limits that gap to $5 per day and model (the largest seen is $1.51). Anything else is unexplained and blocks publishing.
+
+## 17. A price can be added late
+Usage of a model without a price is held at pricing time, not at load time. Adding a row to `price_book.csv` with its `added_on` date releases it, posted from that date.
+
+## 18. Forecasts are not used for control
+A backtest showed that weekly cost is too bursty for simple methods. The project reports that result and relies on caps and alerts instead.

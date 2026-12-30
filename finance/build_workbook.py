@@ -26,8 +26,8 @@ QUERIES = {
         group by all order by 1, 2, 3, 4, 5""",
     "invoice": """select billing_month, model, token_direction, cast(invoice_usd as double) as invoice_usd,
         cast(metered_usd as double) as metered_usd, cast(copied_days_usd as double) as copied_days_usd,
-        cast(held_or_unreadable_usd as double) as held_or_unreadable_usd,
-        cast(price_usd as double) as old_price_usd from ${published}.recon_invoice order by 1, 2, 3""",
+        cast(held_usd + unreadable_usd as double) as held_or_unreadable_usd,
+        cast(old_price_usd as double) as old_price_usd from ${published}.recon_invoice order by 1, 2, 3""",
     "teams": """select cost_center, team, cast(monthly_budget_usd as double) as monthly_budget_usd
         from ${published}.dim_team order by 1""",
 }

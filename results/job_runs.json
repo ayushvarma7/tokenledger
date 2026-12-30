@@ -2,6 +2,26 @@
  "newest_first": [
   {
    "result": "SUCCESS",
+   "seconds": 173,
+   "tasks": {
+    "ingest_bronze": 20,
+    "publish_gate": 48,
+    "dbt_build": 83,
+    "check_landing": 20
+   }
+  },
+  {
+   "result": "SUCCESS",
+   "seconds": 204,
+   "tasks": {
+    "ingest_bronze": 28,
+    "publish_gate": 61,
+    "dbt_build": 82,
+    "check_landing": 31
+   }
+  },
+  {
+   "result": "SUCCESS",
    "seconds": 162,
    "tasks": {
     "ingest_bronze": 20,
@@ -100,6 +120,16 @@
   {
    "run_at_utc": "2026-12-30 08:12",
    "checks": 6,
+   "failed": 0
+  },
+  {
+   "run_at_utc": "2026-12-30 16:48",
+   "checks": 6,
+   "failed": 0
+  },
+  {
+   "run_at_utc": "2026-12-30 16:58",
+   "checks": 7,
    "failed": 0
   }
  ]

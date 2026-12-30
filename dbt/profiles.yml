@@ -1,4 +1,4 @@
-# Local runs only. The Databricks job creates its own profile. `make dbt-env` fills these.
+# Local runs only. The Databricks job creates its own profile. scripts/dbt_run.py fills these.
 tokenledger:
   target: free
   outputs:
@@ -9,4 +9,4 @@ tokenledger:
       host: "{{ env_var('DBT_HOST', 'not-set') }}"
       http_path: "{{ env_var('DBT_HTTP_PATH', 'not-set') }}"
       token: "{{ env_var('DBT_TOKEN', 'not-set') }}"
-      threads: 4
+      threads: 8

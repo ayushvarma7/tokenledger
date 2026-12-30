@@ -1,4 +1,4 @@
-size,requests,gpt4_usd,gpt35_usd,saving_usd,saving_per_request,break_even_cost_per_mistake_at_1pct,break_even_cost_per_mistake_at_5pct
-"1 small: up to 500 in, 50 out",272961,3040.07,61.32,2978.75,0.01091,1.09,0.22
-"2 medium: up to 2000 in, 300 out",412129,11870.77,242.43,11628.34,0.02822,2.82,0.56
-3 large,204346,21706.48,474.38,21232.11,0.10390,10.39,2.08
+size,requests,gpt4_usd,gpt35_usd,gpt4_turbo_usd,saving_usd,saving_per_request,break_even_cost_per_mistake_at_1pct,break_even_cost_per_mistake_at_5pct
+"1 small: up to 500 in, 50 out",272960,3040.06,61.32,1037.85,2978.74,0.01091,1.09,0.22
+"2 medium: up to 2000 in, 300 out",412128,11870.73,242.43,4247.75,11628.30,0.02822,2.82,0.56
+3 large,204344,21706.37,474.37,8615.28,21232.00,0.10390,10.39,2.08

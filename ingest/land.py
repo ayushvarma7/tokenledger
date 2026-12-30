@@ -107,22 +107,34 @@ def land(folder: Path, bootstrap: str, topic: str, chunk: int = 100_000) -> dict
             "per_second": round(count / seconds) if count else 0}
 
 
+def record(folder: Path, out: dict) -> list[str]:
+    """List every file not listed before, one line per finished run, so each can be uploaded.
+
+    Files left by a run that was killed are not listed yet, so the next run includes them.
+    """
+    runs = folder / "runs.jsonl"
+    listed = {n for line in runs.read_bytes().splitlines() for n in orjson.loads(line)["names"]
+              } if runs.exists() else set()
+    new = sorted({p.name for p in folder.glob("p*.jsonl.gz")} - listed)
+    if new:
+        with runs.open("ab") as fh:
+            fh.write(orjson.dumps({**out, "names": new}) + b"\n")
+    return new
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--folder", type=Path, default=LANDING)
     ap.add_argument("--chunk", type=int, default=100_000)
+    ap.add_argument("--topic", help="another topic than the configured one")
     ap.add_argument("--fresh", action="store_true", help="delete landed files, for a new topic")
     args = ap.parse_args()
     k = config()["kafka"]
     if args.fresh:
         for path in [*args.folder.glob("p*.jsonl.gz"), args.folder / "runs.jsonl"]:
             path.unlink(missing_ok=True)
-    before = {p.name for p in args.folder.glob("p*.jsonl.gz")}
-    out = land(args.folder, k["bootstrap"], k["topic"], args.chunk)
-    new = sorted({p.name for p in args.folder.glob("p*.jsonl.gz")} - before)
-    if new:  # one line per run, so each wave can be uploaded on its own
-        with (args.folder / "runs.jsonl").open("ab") as fh:
-            fh.write(orjson.dumps({**out, "names": new}) + b"\n")
+    out = land(args.folder, k["bootstrap"], args.topic or k["topic"], args.chunk)
+    record(args.folder, out)
     print(out)
 
 

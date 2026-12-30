@@ -11,12 +11,12 @@ Schemas are `tokenledger_<layer>`. Column notes live in the dbt `schema.yml` fil
 | silver.stg_control_total | usage day and model | Gateway counters |
 | silver.stg_invoice | invoice line | Generated |
 | gold.billable_event | event id | `decision`, posting month, price, list value |
-| gold.fct_charge | usage day, posting month, team, workload, price, token direction | Enforced contract |
+| gold.fct_charge | usage day, posting month, team, workload, price, token direction, entry | Enforced contract. `Credit` rows take back a charge of a closed month |
 | gold.fct_usage_hourly | local hour, workload, model | Requests, failures, tokens, cost |
 | gold.fct_session_turn | successful chat turn | June to September 2024 only |
 | gold.fct_failure_incident | run of bad 5-minute windows | At least 20% failed of 50 or more requests |
 | gold.recon_control_total | usage day and model | Gateway against metered |
-| gold.recon_invoice | invoice line | Difference split into causes |
+| gold.recon_invoice | invoice line | Difference split into causes; `unexplained_usd` must be zero |
 | gold.replayed_day, held_usage | copied day, hold reason | What was not billed |
 | gold.spend_alert | 5-minute window | Same rule on three views of time |
 | gold.focus_cost_and_usage | charge | FOCUS 1.5 column names; aligned, not certified |
