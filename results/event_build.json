@@ -1,0 +1,21 @@
+{
+ "requests": 10632194,
+ "messages": 10793469,
+ "messages_by_wave": [
+  1450159,
+  3917891,
+  5425419
+ ],
+ "faults": {
+  "after_close": 10662,
+  "conflict": 2129,
+  "duplicate": 159146,
+  "late": 212522,
+  "missing_time": 1071,
+  "negative_tokens": 1096,
+  "truncated": 2075,
+  "unknown_model": 1093
+ },
+ "held_by_maintenance": 40803,
+ "maintenance_windows": 33
+}

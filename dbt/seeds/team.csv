@@ -1,0 +1,14 @@
+team,cost_center,monthly_budget_usd
+search,CC-100,2500
+support-assistant,CC-210,2000
+research,CC-300,1500
+education,CC-310,1200
+content,CC-220,1000
+data-platform,CC-110,900
+sales,CC-230,700
+legal,CC-400,600
+security,CC-120,500
+finance,CC-410,350
+hr,CC-420,150
+sandbox,CC-900,150
+Unallocated,CC-000,0

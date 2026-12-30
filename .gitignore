@@ -1,0 +1,14 @@
+.venv/
+data/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.databricks/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/
+.DS_Store
+.env
+*.log

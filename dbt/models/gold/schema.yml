@@ -1,0 +1,85 @@
+version: 2
+models:
+  - name: dim_price
+    description: Published list prices with the dates each was used. One price per model and day.
+    data_tests: [no_price_overlap]
+  - name: dim_team
+    description: Generated teams, cost centres and budgets.
+    columns: [{name: team, data_tests: [unique, not_null]}]
+  - name: billable_event
+    description: One row per event id with its billing decision.
+    columns:
+      - {name: event_id, data_tests: [unique, not_null]}
+      - name: decision
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [BILLED, FAILED_REQUEST, REPLAYED_BLOCK, CONFLICTING_PAYLOAD, UNREADABLE, MISSING_FIELD, NEGATIVE_TOKENS, UNKNOWN_MODEL]
+  - name: fct_charge
+    description: Charges per usage day, posting month, team, workload, price and token direction.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: usage_date, data_type: date, data_tests: [not_null]}
+      - {name: posting_month, data_type: date, description: Month the charge is billed in., data_tests: [not_null]}
+      - name: team
+        data_type: string
+        data_tests: [relationships: {arguments: {to: ref('dim_team'), field: team}}]
+      - {name: workload, data_type: string}
+      - {name: model, data_type: string}
+      - {name: model_version, data_type: string}
+      - {name: token_direction, data_type: string}
+      - {name: list_unit_price_per_1m, data_type: "decimal(18,6)"}
+      - {name: requests, data_type: bigint}
+      - {name: tokens, data_type: bigint}
+      - {name: cost_usd, data_type: "decimal(18,9)", description: Tokens at list price. A valuation, not what the operators paid., data_tests: [not_null]}
+      - {name: charge_class, data_type: string, description: "'Correction' when usage arrived after its month closed."}
+  - name: focus_cost_and_usage
+    description: Charges in FOCUS 1.5 column names.
+  - name: fct_usage_hourly
+    description: Requests, failures, tokens and cost per local hour, workload and model.
+  - name: fct_session_turn
+    description: Successful chat turns in order. Session ids exist from June 2024 only.
+    columns: [{name: event_id, data_tests: [unique, not_null]}]
+  - name: fct_failure_incident
+    description: Runs of 5-minute windows with at least 20% failures.
+  - name: replayed_day
+    description: Copied days held back from billing.
+  - name: held_usage
+    description: Usage received but not billed, by reason.
+  - name: recon_control_total
+    description: Gateway counters against metered usage.
+  - name: recon_invoice
+    description: Provider invoice against metered cost, split into causes.
+  - name: spend_alert
+    description: The same spend rule on arrival time, event time and in hindsight.
+  - name: gate_check
+    description: Checks that must pass before publishing.
+
+unit_tests:
+  - name: price_change_and_month_close
+    description: Usage is priced on its own day, and late usage posts to the next open month.
+    model: billable_event
+    given:
+      - input: ref('usage_event')
+        rows:
+          - {event_id: old_price, usage_date: "2024-01-31", arrival_local: "2024-01-31 10:00:00", model: gpt-3.5-turbo, status: ok, input_tokens: 1000000, output_tokens: 0}
+          - {event_id: new_price, usage_date: "2024-02-01", arrival_local: "2024-02-01 10:00:00", model: gpt-3.5-turbo, status: ok, input_tokens: 1000000, output_tokens: 0}
+          - {event_id: inside_close, usage_date: "2024-01-31", arrival_local: "2024-02-03 23:59:00", model: gpt-4, status: ok, input_tokens: 0, output_tokens: 1000000}
+          - {event_id: after_close, usage_date: "2024-01-31", arrival_local: "2024-02-04 00:00:00", model: gpt-4, status: ok, input_tokens: 0, output_tokens: 1000000}
+          - {event_id: failed, usage_date: "2024-01-31", arrival_local: "2024-01-31 10:00:00", model: gpt-4, status: error, input_tokens: 0, output_tokens: 0}
+          - {event_id: copied, usage_date: "2024-01-31", arrival_local: "2024-01-31 10:00:00", model: gpt-4, status: ok, input_tokens: 1, output_tokens: 1}
+      - input: ref('replayed_event')
+        rows: [{event_id: copied}]
+      - input: ref('dim_price')
+        rows:
+          - {model: gpt-3.5-turbo, model_version: v1, effective_from: "2023-11-06", effective_to: "2024-02-01", input_per_1m: 1.0, output_per_1m: 2.0}
+          - {model: gpt-3.5-turbo, model_version: v2, effective_from: "2024-02-01", effective_to: "9999-12-31", input_per_1m: 0.5, output_per_1m: 1.5}
+          - {model: gpt-4, model_version: g4, effective_from: "2023-03-14", effective_to: "9999-12-31", input_per_1m: 30.0, output_per_1m: 60.0}
+    expect:
+      rows:
+        - {event_id: old_price, decision: BILLED, posting_month: "2024-01-01", list_value_usd: 1.0}
+        - {event_id: new_price, decision: BILLED, posting_month: "2024-02-01", list_value_usd: 0.5}
+        - {event_id: inside_close, decision: BILLED, posting_month: "2024-01-01", list_value_usd: 60.0}
+        - {event_id: after_close, decision: BILLED, posting_month: "2024-02-01", list_value_usd: 60.0}
+        - {event_id: failed, decision: FAILED_REQUEST, posting_month: "2024-01-01", list_value_usd: 0.0}
+        - {event_id: copied, decision: REPLAYED_BLOCK, posting_month: "2024-01-01", list_value_usd: 0.00009}

@@ -1,0 +1,31 @@
+name: tokenledger
+version: "1.0"
+config-version: 2
+profile: tokenledger
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests]
+vars:
+  prefix: tokenledger
+  catalog: workspace
+  billing_timezone: Asia/Shanghai
+  close_days: 3
+  replay_min_share: 0.95     # share of the smaller day that must repeat before a day is held
+  replay_min_requests: 1000
+  alert_floor_usd: 5
+  alert_multiple: 4
+  grace_minutes: 10
+models:
+  tokenledger:
+    +persist_docs: {relation: true, columns: true}
+    staging: {+schema: silver}
+    silver: {+schema: silver}
+    gold: {+schema: gold}
+seeds:
+  tokenledger:
+    +schema: silver
+    price_book:
+      +column_types: {effective_from: date, effective_to: date, input_per_1m: "decimal(18,6)", output_per_1m: "decimal(18,6)"}
+    team:
+      +column_types: {monthly_budget_usd: "decimal(18,2)"}

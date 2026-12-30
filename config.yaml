@@ -1,0 +1,31 @@
+# One place for every assumption the build depends on.
+seed: 20261230
+calendar:
+  # arXiv 2401.17644 v1 and v2, section III.A date the first trace from 2023-11-01.
+  # Files 2 and 3 share the same day 0 (inferred from continuous timestamps and weekend dips).
+  day_zero: "2023-11-01"
+  utc_offset_hours: 8        # maintainer, BurstGPT issue 9
+billing:
+  close_days: 3              # a month closes 3 days after it ends; later arrivals post as corrections
+kafka:
+  bootstrap: "127.0.0.1:19092"
+  topic: "llm.usage.v1"
+  partitions: 6
+# Delivery faults added by ingest/build_events.py. Shares of real requests. One fault per request.
+faults:
+  duplicate: 0.015           # same event sent again after 1 s to 3 days
+  late: 0.02                 # arrives up to 48 h late
+  after_close: 0.001         # arrives 5 to 25 days late, so some miss the month close
+  conflict: 0.0002           # same id sent twice with different output tokens
+  truncated: 0.0002          # payload cut short
+  negative_tokens: 0.0001
+  unknown_model: 0.0001
+  missing_time: 0.0001
+  maintenance:               # weekly telemetry maintenance: events are held, then flushed together
+    weekday: 7               # ISO weekday, Sunday
+    start_hour: 10
+    minutes: 60
+    flush_seconds: 120
+schema_v2_from: "2024-08-01" # producers add gateway_version from this date
+unallocated_share: 0.012     # requests with no team recorded (generated)
+waves: ["2024-01-01", "2024-03-31", "2025-01-01"]  # arrival cut-offs for the three loads

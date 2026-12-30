@@ -1,0 +1,43 @@
+version: 2
+models:
+  - name: stg_usage_message
+    description: One row per Kafka message, parsed. Bad messages stay, with a reject reason.
+    data_tests:
+      - unique_offset
+    columns:
+      - {name: arrival_time, data_tests: [not_null]}
+      - name: reject_reason
+        data_tests:
+          - accepted_values: {arguments: {values: [UNREADABLE, MISSING_FIELD, NEGATIVE_TOKENS, UNKNOWN_MODEL]}}
+  - name: usage_event
+    description: One row per event id after removing repeat deliveries.
+    columns:
+      - {name: event_id, description: Stable id. The source file and line for this trace., data_tests: [unique, not_null]}
+      - {name: hold_reason, description: Why the event cannot be billed yet. Null when it is usable.}
+      - {name: deliveries, description: Kafka messages received for this id.}
+  - name: replayed_event
+    description: Events that repeat an earlier day one for one under new ids.
+    columns:
+      - {name: event_id, data_tests: [unique, not_null]}
+
+unit_tests:
+  - name: one_event_whatever_the_deliveries
+    description: Retries collapse to one row, conflicting copies are held, bad messages keep a reason.
+    model: usage_event
+    overrides: {macros: {is_incremental: false}}
+    given:
+      - input: ref('stg_usage_message')
+        rows:
+          - {event_id: a, kafka_offset: 1, arrival_time: "2024-01-01 00:00:01", loaded_at: "2024-01-02", event_time: "2024-01-01 00:00:00", usage_date: "2024-01-01", model: gpt-4, workload: api, status: ok, input_tokens: 10, output_tokens: 5}
+          - {event_id: a, kafka_offset: 2, arrival_time: "2024-01-01 00:09:00", loaded_at: "2024-01-02", event_time: "2024-01-01 00:00:00", usage_date: "2024-01-01", model: gpt-4, workload: api, status: ok, input_tokens: 10, output_tokens: 5}
+          - {event_id: b, kafka_offset: 3, arrival_time: "2024-01-01 00:00:01", loaded_at: "2024-01-02", event_time: "2024-01-01 00:00:00", usage_date: "2024-01-01", model: gpt-4, workload: api, status: ok, input_tokens: 10, output_tokens: 5}
+          - {event_id: b, kafka_offset: 4, arrival_time: "2024-01-01 00:05:00", loaded_at: "2024-01-02", event_time: "2024-01-01 00:00:00", usage_date: "2024-01-01", model: gpt-4, workload: api, status: ok, input_tokens: 10, output_tokens: 12}
+          - {event_id: c, kafka_offset: 5, arrival_time: "2024-01-01 00:00:01", loaded_at: "2024-01-02", reject_reason: UNREADABLE}
+          - {event_id: d, kafka_offset: 6, arrival_time: "2024-01-01 00:00:01", loaded_at: "2024-01-02", reject_reason: UNREADABLE}
+          - {event_id: d, kafka_offset: 7, arrival_time: "2024-01-01 00:00:09", loaded_at: "2024-01-02", event_time: "2024-01-01 00:00:00", usage_date: "2024-01-01", model: gpt-4, workload: api, status: ok, input_tokens: 7, output_tokens: 1}
+    expect:
+      rows:
+        - {event_id: a, deliveries: 2, hold_reason: null, input_tokens: 10, output_tokens: 5}
+        - {event_id: b, deliveries: 2, hold_reason: CONFLICTING_PAYLOAD, input_tokens: 10, output_tokens: 5}
+        - {event_id: c, deliveries: 1, hold_reason: UNREADABLE, input_tokens: null, output_tokens: null}
+        - {event_id: d, deliveries: 2, hold_reason: null, input_tokens: 7, output_tokens: 1}

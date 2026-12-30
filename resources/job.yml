@@ -1,0 +1,48 @@
+resources:
+  jobs:
+    metering:
+      name: tokenledger-metering
+      max_concurrent_runs: 1
+      health:
+        rules: [{metric: RUN_DURATION_SECONDS, op: GREATER_THAN, value: 3600}]
+      schedule:
+        quartz_cron_expression: "0 15 2 * * ?"
+        timezone_id: Asia/Shanghai
+      environments:
+        - environment_key: python
+          spec: {client: "3"}
+        - environment_key: dbt
+          spec: {client: "3", dependencies: ["dbt-databricks==1.13.2"]}
+      tasks:
+        - task_key: check_landing
+          max_retries: 0
+          disable_auto_optimization: true   # a refused delivery should not be retried blindly
+          environment_key: python
+          spark_python_task:
+            python_file: ../jobs/check_landing.py
+            parameters: ["${var.catalog}", "${var.prefix}"]
+        - task_key: ingest_bronze
+          depends_on: [{task_key: check_landing}]
+          max_retries: 1
+          environment_key: python
+          spark_python_task:
+            python_file: ../jobs/ingest_bronze.py
+            parameters: ["${var.catalog}", "${var.prefix}"]
+        - task_key: dbt_build
+          depends_on: [{task_key: ingest_bronze}]
+          environment_key: dbt
+          dbt_task:
+            project_directory: ../dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: ${var.prefix}
+            commands:
+              - "dbt build --vars '{prefix: ${var.prefix}}'"
+        - task_key: publish_gate
+          max_retries: 0
+          disable_auto_optimization: true
+          depends_on: [{task_key: dbt_build}]
+          environment_key: python
+          spark_python_task:
+            python_file: ../jobs/publish_gate.py
+            parameters: ["${var.catalog}", "${var.prefix}"]

@@ -1,0 +1,12 @@
+resources:
+  schemas:
+    bronze: {catalog_name: "${var.catalog}", name: "${var.prefix}_bronze", comment: "Kafka messages exactly as received"}
+    silver: {catalog_name: "${var.catalog}", name: "${var.prefix}_silver", comment: "Parsed, deduplicated and checked usage"}
+    gold: {catalog_name: "${var.catalog}", name: "${var.prefix}_gold", comment: "Candidate billing tables, before the gate"}
+    published: {catalog_name: "${var.catalog}", name: "${var.prefix}_published", comment: "Tables that passed the gate. Read these."}
+    ops: {catalog_name: "${var.catalog}", name: "${var.prefix}_ops", comment: "Loads, gate results and alerts"}
+  volumes:
+    files:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: files

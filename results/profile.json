@@ -1,0 +1,165 @@
+{
+ "files": [
+  {
+   "file_no": 1,
+   "requests": 1429737,
+   "first_day": 0,
+   "last_day": 60,
+   "with_session": 0,
+   "sessions": 0,
+   "with_latency": 0,
+   "zero_response": 25443.0,
+   "zero_both": 25427.0,
+   "input_tokens": 872984237.0,
+   "output_tokens": 176278813.0
+  },
+  {
+   "file_no": 2,
+   "requests": 3858436,
+   "first_day": 61,
+   "last_day": 120,
+   "with_session": 0,
+   "sessions": 0,
+   "with_latency": 0,
+   "zero_response": 74223.0,
+   "zero_both": 74221.0,
+   "input_tokens": 990842178.0,
+   "output_tokens": 135429771.0
+  },
+  {
+   "file_no": 3,
+   "requests": 5344021,
+   "first_day": 225,
+   "last_day": 334,
+   "with_session": 233617,
+   "sessions": 55920,
+   "with_latency": 5344021,
+   "zero_response": 387963.0,
+   "zero_both": 387962.0,
+   "input_tokens": 2555507899.0,
+   "output_tokens": 415893390.0
+  }
+ ],
+ "models": [
+  {
+   "model": "ChatGPT",
+   "log_type": "API log",
+   "requests": 9206197,
+   "max_input": 16118,
+   "median_input": 229.0,
+   "median_output": 10.0
+  },
+  {
+   "model": "ChatGPT",
+   "log_type": "Conversation log",
+   "requests": 317853,
+   "max_input": 14320,
+   "median_input": 448.0,
+   "median_output": 161.0
+  },
+  {
+   "model": "GPT-4",
+   "log_type": "API log",
+   "requests": 957101,
+   "max_input": 125591,
+   "median_input": 568.0,
+   "median_output": 31.0
+  },
+  {
+   "model": "GPT-4",
+   "log_type": "Conversation log",
+   "requests": 151043,
+   "max_input": 71197,
+   "median_input": 654.0,
+   "median_output": 306.0
+  }
+ ],
+ "copied_days": [
+  {
+   "earlier_day": 61,
+   "later_day": 68,
+   "matched": 77661,
+   "earlier_requests": 77661,
+   "later_requests": 77680,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 62,
+   "later_day": 69,
+   "matched": 244066,
+   "earlier_requests": 244066,
+   "later_requests": 244129,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 63,
+   "later_day": 70,
+   "matched": 167581,
+   "earlier_requests": 167581,
+   "later_requests": 167627,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 64,
+   "later_day": 71,
+   "matched": 221545,
+   "earlier_requests": 221545,
+   "later_requests": 221686,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 80,
+   "later_day": 86,
+   "matched": 185780,
+   "earlier_requests": 185862,
+   "later_requests": 185780,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 81,
+   "later_day": 87,
+   "matched": 179633,
+   "earlier_requests": 179633,
+   "later_requests": 179633,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 82,
+   "later_day": 88,
+   "matched": 123347,
+   "earlier_requests": 123347,
+   "later_requests": 123347,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 83,
+   "later_day": 89,
+   "matched": 67155,
+   "earlier_requests": 67155,
+   "later_requests": 67155,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 84,
+   "later_day": 90,
+   "matched": 28954,
+   "earlier_requests": 28954,
+   "later_requests": 28954,
+   "share_matched": 1.0
+  },
+  {
+   "earlier_day": 85,
+   "later_day": 91,
+   "matched": 84158,
+   "earlier_requests": 84158,
+   "later_requests": 84158,
+   "share_matched": 1.0
+  }
+ ],
+ "next_highest_day_overlap": [
+  {
+   "share": 0.11858841755939543
+  }
+ ],
+ "copied_requests": 1379880
+}

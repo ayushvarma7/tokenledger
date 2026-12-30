@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+pythonpath = ["ingest", "jobs", "analysis", "scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["ingest", "jobs", "analysis", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E402"]  # scripts add ingest/ to the path before importing

@@ -1,0 +1,20 @@
+# Databricks bundle for Free Edition. The host comes from your CLI login, never from here.
+bundle:
+  name: tokenledger
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: workspace
+  prefix:
+    default: tokenledger
+  warehouse_id:
+    description: SQL warehouse id (BUNDLE_VAR_warehouse_id)
+
+targets:
+  free:
+    default: true
+    presets:
+      trigger_pause_status: PAUSED

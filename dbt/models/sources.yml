@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: bronze
+    database: "{{ var('catalog') }}"
+    schema: "{{ var('prefix') }}_bronze"
+    tables:
+      - name: usage_raw
+        description: One row per Kafka message, payload untouched. Loaded by jobs/ingest_bronze.py.
+        columns:
+          - {name: payload, data_tests: [not_null]}

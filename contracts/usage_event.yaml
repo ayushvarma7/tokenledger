@@ -1,0 +1,24 @@
+# Data contract between the LLM gateway (producer) and the metering platform (consumer).
+name: llm.usage.v1
+owner: ai-gateway team (fictional)
+consumer: metering and billing
+format: one JSON object per Kafka message, key = event_id
+delivery: at least once. Duplicates, late and out of order events are allowed and expected.
+fields:
+  event_id:       {type: string,  required: true,  rule: "stable across retries; bg<file>-<line>"}
+  schema_version: {type: integer, required: true,  rule: ">= 1"}
+  event_time:     {type: timestamp with offset, required: true}
+  team:           {type: string,  required: false, rule: "null is billed as Unallocated"}
+  session_id:     {type: string,  required: false}
+  workload:       {type: string,  required: true,  rule: "chat or api"}
+  model:          {type: string,  required: true,  rule: "must exist in the price book"}
+  input_tokens:   {type: integer, required: true,  rule: ">= 0"}
+  output_tokens:  {type: integer, required: true,  rule: ">= 0"}
+  latency_s:      {type: number,  required: false}
+  status:         {type: string,  required: true,  rule: "ok or error; errors are not billed"}
+changes:
+  additive: allowed without notice; unknown fields are kept in the raw payload and ignored
+  breaking: needs a new topic version
+control_totals: >
+  The gateway also publishes request and token counters per usage day and model.
+  Billed plus held usage must equal them.
