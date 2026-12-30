@@ -1,0 +1,521 @@
+{
+ "run_started_utc": "2026-12-30 16:56:09",
+ "run_seconds": 173,
+ "steps": [
+  {
+   "step": "check_landing",
+   "after": [],
+   "start_s": 0,
+   "seconds": 20,
+   "result": "SUCCESS",
+   "output": [
+    "120 files, offsets contiguous"
+   ]
+  },
+  {
+   "step": "ingest_bronze",
+   "after": [
+    "check_landing"
+   ],
+   "start_s": 20,
+   "seconds": 20,
+   "result": "SUCCESS",
+   "output": [
+    "10,793,469 rows in bronze"
+   ]
+  },
+  {
+   "step": "dbt_build",
+   "after": [
+    "ingest_bronze"
+   ],
+   "start_s": 41,
+   "seconds": 83,
+   "result": "SUCCESS",
+   "output": [
+    "Finished running 2 incremental models, 2 seeds, 17 table models, 21 data tests, 6 unit tests in 0 hours 0 minutes and 44.07 seconds (44.07s).",
+    "Done. PASS=48 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=48"
+   ]
+  },
+  {
+   "step": "publish_gate",
+   "after": [
+    "dbt_build"
+   ],
+   "start_s": 125,
+   "seconds": 48,
+   "result": "SUCCESS",
+   "output": [
+    "PASS every_kafka_offset_once 10793469 messages, 10793469 expected, 6 partitions",
+    "PASS no_day_missing_value largest day and model 1.505010 USD",
+    "PASS closed_months_not_restated 0 closed months changed",
+    "PASS invoice_explained largest unexplained line 0.000001",
+    "PASS no_day_over_counted lowest shortfall 0",
+    "PASS closed_months_complete 5335 of 10632194 requests missing",
+    "PASS charges_equal_events 47481.579755500 against 47481.579755500",
+    "published 12 tables"
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "schema": "tokenledger_bronze",
+   "table": "usage_raw",
+   "rows": 10793469
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "billable_event",
+   "rows": 10632194
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "dim_price",
+   "rows": 4
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "dim_team",
+   "rows": 13
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "fct_charge",
+   "rows": 17162
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "fct_failure_incident",
+   "rows": 204
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "fct_session_turn",
+   "rows": 231587
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "fct_usage_hourly",
+   "rows": 14476
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "focus_cost_and_usage",
+   "rows": 17162
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "gate_check",
+   "rows": 7
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "held_usage",
+   "rows": 7
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "recon_control_total",
+   "rows": 461
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "recon_invoice",
+   "rows": 32
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "replayed_day",
+   "rows": 10
+  },
+  {
+   "schema": "tokenledger_gold",
+   "table": "spend_alert",
+   "rows": 63141
+  },
+  {
+   "schema": "tokenledger_ops",
+   "table": "gate_history",
+   "rows": 55
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "dim_price",
+   "rows": 4
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "dim_team",
+   "rows": 13
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "fct_charge",
+   "rows": 17162
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "fct_failure_incident",
+   "rows": 204
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "fct_session_turn",
+   "rows": 231587
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "fct_usage_hourly",
+   "rows": 14476
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "focus_cost_and_usage",
+   "rows": 17162
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "held_usage",
+   "rows": 7
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "recon_control_total",
+   "rows": 461
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "recon_invoice",
+   "rows": 32
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "replayed_day",
+   "rows": 10
+  },
+  {
+   "schema": "tokenledger_published",
+   "table": "spend_alert",
+   "rows": 63141
+  },
+  {
+   "schema": "tokenledger_silver",
+   "table": "price_book",
+   "rows": 4
+  },
+  {
+   "schema": "tokenledger_silver",
+   "table": "replayed_event",
+   "rows": 1378290
+  },
+  {
+   "schema": "tokenledger_silver",
+   "table": "stg_control_total",
+   "rows": 461
+  },
+  {
+   "schema": "tokenledger_silver",
+   "table": "stg_invoice",
+   "rows": 32
+  },
+  {
+   "schema": "tokenledger_silver",
+   "table": "stg_usage_message",
+   "rows": 10793469
+  },
+  {
+   "schema": "tokenledger_silver",
+   "table": "team",
+   "rows": 13
+  },
+  {
+   "schema": "tokenledger_silver",
+   "table": "usage_event",
+   "rows": 10632194
+  }
+ ],
+ "lineage": [
+  {
+   "from_schema": "tokenledger_bronze",
+   "from_table": "usage_raw",
+   "to_schema": "tokenledger_silver",
+   "to_table": "stg_usage_message"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "fct_charge"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "fct_failure_incident"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "fct_session_turn"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "fct_usage_hourly"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "gate_check"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "held_usage"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_control_total"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_invoice"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "replayed_day"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "billable_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "spend_alert"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "dim_price",
+   "to_schema": "tokenledger_gold",
+   "to_table": "billable_event"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "dim_price",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_control_total"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "dim_price",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_invoice"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "dim_price",
+   "to_schema": "tokenledger_gold",
+   "to_table": "spend_alert"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "dim_price",
+   "to_schema": "tokenledger_published",
+   "to_table": "dim_price"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "dim_team",
+   "to_schema": "tokenledger_gold",
+   "to_table": "focus_cost_and_usage"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "dim_team",
+   "to_schema": "tokenledger_published",
+   "to_table": "dim_team"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "fct_charge",
+   "to_schema": "tokenledger_gold",
+   "to_table": "focus_cost_and_usage"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "fct_charge",
+   "to_schema": "tokenledger_gold",
+   "to_table": "gate_check"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "fct_charge",
+   "to_schema": "tokenledger_published",
+   "to_table": "fct_charge"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "fct_failure_incident",
+   "to_schema": "tokenledger_published",
+   "to_table": "fct_failure_incident"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "fct_session_turn",
+   "to_schema": "tokenledger_published",
+   "to_table": "fct_session_turn"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "fct_usage_hourly",
+   "to_schema": "tokenledger_published",
+   "to_table": "fct_usage_hourly"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "focus_cost_and_usage",
+   "to_schema": "tokenledger_published",
+   "to_table": "focus_cost_and_usage"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "gate_check",
+   "to_schema": "tokenledger_ops",
+   "to_table": "gate_history"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "held_usage",
+   "to_schema": "tokenledger_published",
+   "to_table": "held_usage"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "recon_control_total",
+   "to_schema": "tokenledger_gold",
+   "to_table": "gate_check"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "recon_control_total",
+   "to_schema": "tokenledger_published",
+   "to_table": "recon_control_total"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "recon_invoice",
+   "to_schema": "tokenledger_gold",
+   "to_table": "gate_check"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "recon_invoice",
+   "to_schema": "tokenledger_published",
+   "to_table": "recon_invoice"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "replayed_day",
+   "to_schema": "tokenledger_published",
+   "to_table": "replayed_day"
+  },
+  {
+   "from_schema": "tokenledger_gold",
+   "from_table": "spend_alert",
+   "to_schema": "tokenledger_published",
+   "to_table": "spend_alert"
+  },
+  {
+   "from_schema": "tokenledger_published",
+   "from_table": "fct_charge",
+   "to_schema": "tokenledger_gold",
+   "to_table": "gate_check"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "price_book",
+   "to_schema": "tokenledger_gold",
+   "to_table": "dim_price"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "replayed_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "billable_event"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "replayed_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "replayed_day"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "stg_control_total",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_control_total"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "stg_control_total",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_invoice"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "stg_invoice",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_invoice"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "stg_usage_message",
+   "to_schema": "tokenledger_gold",
+   "to_table": "gate_check"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "stg_usage_message",
+   "to_schema": "tokenledger_gold",
+   "to_table": "spend_alert"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "stg_usage_message",
+   "to_schema": "tokenledger_silver",
+   "to_table": "usage_event"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "team",
+   "to_schema": "tokenledger_gold",
+   "to_table": "dim_team"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "usage_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "billable_event"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "usage_event",
+   "to_schema": "tokenledger_gold",
+   "to_table": "recon_control_total"
+  },
+  {
+   "from_schema": "tokenledger_silver",
+   "from_table": "usage_event",
+   "to_schema": "tokenledger_silver",
+   "to_table": "replayed_event"
+  }
+ ]
+}

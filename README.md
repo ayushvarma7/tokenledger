@@ -6,7 +6,7 @@
 
 Kafka · Databricks Free Edition · Auto Loader · dbt · Delta · Python · Excel. It cost nothing to run.
 
-![Interactive report: cost per day, copied days, and tokens against cost](docs/img/report.png)
+![Interactive report: cost per day, copied days, and tokens against cost](docs/img/report_overview.png)
 
 *The interactive report, [docs/report.html](docs/report.html): one file, no login. Download it and open it in a browser.*
 
@@ -42,6 +42,17 @@ I added known delivery faults to the real events, then checked every decision ag
 Perfect fault scores cover the faults I thought of. They do not prove unknown faults would be caught. A separate [automated review](docs/incidents.md) before release found controls that could not fail; each is fixed and now has a test or drill.
 
 **What each control is worth:** adding up every message gives $49,822. Unique ids give $49,069. The ledger gives **$47,482**.
+
+## See it run on Databricks
+**[Full walkthrough with every flow](docs/databricks.md)**: the job, the tables, the decision for each event, and what a failed run looks like.
+
+![One run of the Databricks job: four steps with their recorded times and output](docs/img/job_run.png)
+
+*Drawn from the run record that Databricks returned ([platform.json](results/platform.json)), not a screenshot of its screen.*
+
+![dbt lineage graph from the raw Kafka messages to charges, reconciliation and the publish gate](docs/img/dbt_lineage.png)
+
+*Screenshot of the dbt docs generated from the Databricks tables.*
 
 ## How it works
 ```mermaid
@@ -97,11 +108,11 @@ make kafka-down
 The Databricks job takes about three minutes ([timings](results/job_runs.json)). Open `finance/month_end_pack.xlsx` in Excel, which calculates the formulas on opening.
 
 ## Read more
-[Decisions](docs/decision-log.md) · [Data dictionary](docs/data-dictionary.md) · [Data contract](contracts/usage_event.yaml) · [Runbook](docs/runbook.md) · [Incidents](docs/incidents.md) · [Job postings it answers](docs/job-fit.md) · [Coursework behind it](docs/activity-lessons.md) · [Learning notes](docs/learning/) · [Steps left for me](docs/needs-human.md)
+[Databricks walkthrough](docs/databricks.md) · [Decisions](docs/decision-log.md) · [Data dictionary](docs/data-dictionary.md) · [Data contract](contracts/usage_event.yaml) · [Runbook](docs/runbook.md) · [Incidents](docs/incidents.md) · [Job postings it answers](docs/job-fit.md) · [Coursework behind it](docs/activity-lessons.md) · [Learning notes](docs/learning/) · [Steps left for me](docs/needs-human.md)
 
 ## Limits
 - One dataset, with no data from March to 12 June 2024 and no user or quality information.
-- The Databricks dashboard deploys and all its queries return data, but there are no screenshots of it here yet. The images above come from the saved results.
+- The Databricks dashboard deploys and all its queries return data, but there are no screenshots of the Databricks screens here yet.
 
 ## Data and licences
 BurstGPT, CC BY 4.0: Wang et al., [arXiv 2401.17644](https://arxiv.org/abs/2401.17644). [Mooncake traces](https://github.com/kvcache-ai/Mooncake): the traces state no licence, so only totals are published here. No raw data is in this repository.

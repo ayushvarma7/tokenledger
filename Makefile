@@ -2,7 +2,7 @@ PY := .venv/bin/python
 WAREHOUSE = $(shell databricks warehouses list -o json | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['id'])")
 
 .PHONY: setup test download profile events kafka-up wave status score analysis local-analysis \
-	dashboard workbook charts report deploy run drill drills rerun-drill incremental-check kafka-down
+	dashboard workbook charts report pipeline deploy run drill drills rerun-drill incremental-check kafka-down
 
 setup:
 	python3.12 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
@@ -36,6 +36,8 @@ dashboard:
 	$(PY) scripts/check_dashboard.py
 report:
 	$(PY) dashboards/report.py
+pipeline:       ## picture of the latest job run, from what Databricks recorded
+	$(PY) scripts/platform_facts.py && $(PY) dashboards/pipeline.py
 workbook:
 	$(PY) finance/build_workbook.py
 drill:

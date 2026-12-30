@@ -22,5 +22,5 @@ jobs:
         working-directory: dbt
       - name: Dashboard file matches its source
         run: python dashboards/build.py && git diff --exit-code dashboards/tokenledger.lvdash.json
-      - name: Report matches the saved results
-        run: python dashboards/report.py && git diff --exit-code docs/report.html
+      - name: Pages match the saved results
+        run: python dashboards/report.py && python dashboards/pipeline.py && git diff --exit-code docs/report.html docs/pipeline.html

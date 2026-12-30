@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenLedger: the Databricks pipeline</title>
+<style>
+:root{color-scheme:light;--page:#f6f7f9;--card:#fff;--ink:#191919;--soft:#5f6368;--line:#e4e6ea;--s1:#257de0;--wash:#eef4fc;--good:#0a7d1c;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#101113;--card:#191919;--ink:#efefef;--soft:#a3a6ab;--line:#303236;--s1:#338ced;--wash:#1b2635;--good:#4cc764;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:36px 24px 48px}h1{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px}h2{font-size:20px;margin:36px 0 4px}h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;color:var(--soft);max-width:80ch}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}.card p{font-size:14px}
+code,pre{font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.steps,.layers{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:stretch;margin-top:16px}.steps{grid-template-columns:1fr 1fr 1fr 1.9fr}.layers{gap:14px;align-items:start}
+.step{position:relative;display:flex;flex-direction:column}.step:not(:last-child)::after{content:"";position:absolute;right:-16px;top:26px;width:9px;height:9px;border-top:2px solid var(--soft);border-right:2px solid var(--soft);transform:rotate(45deg)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}.n{width:24px;height:24px;border-radius:50%;background:var(--s1);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;flex:none}.ok{margin-left:auto;color:var(--good);font-size:13px;font-weight:600;white-space:nowrap}
+pre{margin:0;background:var(--wash);border-radius:7px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px}
+.row{display:grid;grid-template-columns:130px 1fr 52px;gap:12px;align-items:center;margin:9px 0}.row b{font-size:14px;text-align:right}.track{height:18px;background:var(--wash);border-radius:4px;position:relative}.track i{position:absolute;top:0;bottom:0;background:var(--s1);border-radius:4px}
+.runs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.run{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:13px;line-height:1.35}.run b{font-size:17px}.good b{color:var(--good)}.bad b{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.r{text-align:right;font-variant-numeric:tabular-nums;padding-left:8px;overflow-wrap:normal}
+@media(max-width:900px){.steps,.layers{grid-template-columns:1fr}.step::after{display:none}}
+</style>
+</head>
+<body><main>
+<section id="run"><h1>One run of the Databricks job</h1>
+<p>Four steps, 173 seconds, on 2026-12-30. Times and output are what Databricks recorded. This page is drawn from that record; it is not a screenshot of Databricks.</p>
+<div class="steps"><div class="card step"><div class="top"><span class="n">1</span><code>check_landing</code><span class="ok">&#10003; 20 s</span></div><h3>Is the delivery complete?</h3><p>Reads the marker and every file name. Any gap in Kafka offsets stops the run.</p><pre>120 files, offsets contiguous</pre></div><div class="card step"><div class="top"><span class="n">2</span><code>ingest_bronze</code><span class="ok">&#10003; 20 s</span></div><h3>Load new files once</h3><p>Auto Loader picks up files it has not seen and keeps each message as text.</p><pre>10,793,469 rows in bronze</pre></div><div class="card step"><div class="top"><span class="n">3</span><code>dbt_build</code><span class="ok">&#10003; 83 s</span></div><h3>Clean, price, reconcile</h3><p>19 models from raw message to charge, tested as they are built.</p><pre>2 incremental models
+2 seeds
+17 table models
+21 data tests
+6 unit tests
+48 steps passed, 0 errors</pre></div><div class="card step"><div class="top"><span class="n">4</span><code>publish_gate</code><span class="ok">&#10003; 48 s</span></div><h3>Is it safe to publish?</h3><p>Seven rules. All must pass before the tables people read are replaced.</p><pre>PASS every_kafka_offset_once 10793469 messages, 10793469 expected, 6 partitions
+PASS no_day_missing_value largest day and model 1.505010 USD
+PASS closed_months_not_restated 0 closed months changed
+PASS invoice_explained largest unexplained line 0.000001
+PASS no_day_over_counted lowest shortfall 0
+PASS closed_months_complete 5335 of 10632194 requests missing
+PASS charges_equal_events 47481.579755500 against 47481.579755500
+published 12 tables</pre></div></div>
+<h2>Where the time goes</h2><div class="card" style="margin-top:12px"><div class="row"><code>check_landing</code><div class="track"><i style="left:0.0%;width:11.6%"></i></div><b>20 s</b></div><div class="row"><code>ingest_bronze</code><div class="track"><i style="left:11.6%;width:11.6%"></i></div><b>20 s</b></div><div class="row"><code>dbt_build</code><div class="track"><i style="left:23.7%;width:48.0%"></i></div><b>83 s</b></div><div class="row"><code>publish_gate</code><div class="track"><i style="left:72.3%;width:27.7%"></i></div><b>48 s</b></div></div>
+<h2>Every run so far</h2><p>3 of 8 stopped before publishing. Two were blocked by the gate, one failed while copying tables, so nothing wrong reached readers. Each led to a permanent fix.</p>
+<div class="runs"><div class="run bad"><b>&#10007;</b><span>Run 1<br>216 s</span></div><div class="run bad"><b>&#10007;</b><span>Run 2<br>186 s</span></div><div class="run bad"><b>&#10007;</b><span>Run 3<br>170 s</span></div><div class="run good"><b>&#10003;</b><span>Run 4<br>187 s</span></div><div class="run good"><b>&#10003;</b><span>Run 5<br>197 s</span></div><div class="run good"><b>&#10003;</b><span>Run 6<br>162 s</span></div><div class="run good"><b>&#10003;</b><span>Run 7<br>204 s</span></div><div class="run good"><b>&#10003;</b><span>Run 8<br>173 s</span></div></div></section>
+<section id="layers"><h2 style="font-size:26px;margin-top:44px">What each layer holds</h2>
+<p>Rows per table after the run. 10.8 million messages become 10.6 million events, then about 17,000 charge lines.</p>
+<div class="layers"><div class="card"><h3>Bronze</h3><p>Every message as it arrived</p><table><tr><td>usage_raw</td><td class="r">10,793,469</td></tr></table></div><div class="card"><h3>Silver</h3><p>Parsed, one row per event, copies found</p><table><tr><td>stg_usage_message</td><td class="r">10,793,469</td></tr><tr><td>usage_event</td><td class="r">10,632,194</td></tr><tr><td>replayed_event</td><td class="r">1,378,290</td></tr><tr><td>stg_control_total</td><td class="r">461</td></tr><tr><td>stg_invoice</td><td class="r">32</td></tr><tr><td>team</td><td class="r">13</td></tr><tr><td>price_book</td><td class="r">4</td></tr></table></div><div class="card"><h3>Gold</h3><p>Charges, reconciliation and checks</p><table><tr><td>billable_event</td><td class="r">10,632,194</td></tr><tr><td>fct_session_turn</td><td class="r">231,587</td></tr><tr><td>spend_alert</td><td class="r">63,141</td></tr><tr><td>fct_charge</td><td class="r">17,162</td></tr><tr><td>focus_cost_and_usage</td><td class="r">17,162</td></tr><tr><td>fct_usage_hourly</td><td class="r">14,476</td></tr><tr><td>recon_control_total</td><td class="r">461</td></tr><tr><td>fct_failure_incident</td><td class="r">204</td></tr><tr><td>recon_invoice</td><td class="r">32</td></tr><tr><td>dim_team</td><td class="r">13</td></tr><tr><td>replayed_day</td><td class="r">10</td></tr><tr><td>gate_check</td><td class="r">7</td></tr><tr><td>held_usage</td><td class="r">7</td></tr><tr><td>dim_price</td><td class="r">4</td></tr></table></div><div class="card"><h3>Published</h3><p>Copied from gold after the gate passes</p><table><tr><td>fct_session_turn</td><td class="r">231,587</td></tr><tr><td>spend_alert</td><td class="r">63,141</td></tr><tr><td>fct_charge</td><td class="r">17,162</td></tr><tr><td>focus_cost_and_usage</td><td class="r">17,162</td></tr><tr><td>fct_usage_hourly</td><td class="r">14,476</td></tr><tr><td>recon_control_total</td><td class="r">461</td></tr><tr><td>fct_failure_incident</td><td class="r">204</td></tr><tr><td>recon_invoice</td><td class="r">32</td></tr><tr><td>dim_team</td><td class="r">13</td></tr><tr><td>replayed_day</td><td class="r">10</td></tr><tr><td>held_usage</td><td class="r">7</td></tr><tr><td>dim_price</td><td class="r">4</td></tr></table></div></div></section>
+</main></body></html>

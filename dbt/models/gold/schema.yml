@@ -19,18 +19,19 @@ models:
     description: Charges per usage day, posting month, team, workload, price and token direction.
     config: {contract: {enforced: true}}
     columns:
-      - {name: usage_date, data_type: date, data_tests: [not_null]}
+      - {name: usage_date, data_type: date, description: Local day the request was made., data_tests: [not_null]}
       - {name: posting_month, data_type: date, description: Month the charge is billed in., data_tests: [not_null]}
       - name: team
         data_type: string
+        description: Team charged. Generated.
         data_tests: [relationships: {arguments: {to: ref('dim_team'), field: team}}]
-      - {name: workload, data_type: string}
-      - {name: model, data_type: string}
-      - {name: model_version, data_type: string}
-      - {name: token_direction, data_type: string}
-      - {name: list_unit_price_per_1m, data_type: "decimal(18,6)"}
-      - {name: requests, data_type: bigint}
-      - {name: tokens, data_type: bigint}
+      - {name: workload, data_type: string, description: api or chat.}
+      - {name: model, data_type: string, description: Model family in the logs.}
+      - {name: model_version, data_type: string, description: Version whose list price applied that day.}
+      - {name: token_direction, data_type: string, description: Input or Output.}
+      - {name: list_unit_price_per_1m, data_type: "decimal(18,6)", description: USD per million tokens.}
+      - {name: requests, data_type: bigint, description: Requests charged. Negative on a credit.}
+      - {name: tokens, data_type: bigint, description: Tokens charged. Negative on a credit.}
       - {name: cost_usd, data_type: "decimal(18,9)", description: Tokens at list price. A valuation, not what the operators paid., data_tests: [not_null]}
       - {name: charge_class, data_type: string, description: "'Correction' when posted after the usage month closed."}
       - {name: entry, data_type: string, description: "Usage, or Credit for a closed charge taken back later."}
