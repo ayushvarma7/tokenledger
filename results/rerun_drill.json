@@ -1,0 +1,54 @@
+{
+ "job_succeeded": true,
+ "before": {
+  "charge_rows": 17036,
+  "cost_usd": "47481.893972500",
+  "tokens": 4735211717,
+  "fingerprint": "-706401189019977340824"
+ },
+ "after": {
+  "charge_rows": 17036,
+  "cost_usd": "47481.893972500",
+  "tokens": 4735211717,
+  "fingerprint": "-706401189019977340824"
+ },
+ "unchanged": true,
+ "gate": [
+  {
+   "check_name": "every_kafka_offset_once",
+   "passed": true,
+   "measured": "10793469 messages, 10793469 expected",
+   "rule": "no gap, no repeat"
+  },
+  {
+   "check_name": "no_day_over_counted",
+   "passed": true,
+   "measured": "lowest shortfall 0",
+   "rule": "metered never above the gateway counter"
+  },
+  {
+   "check_name": "closed_months_complete",
+   "passed": true,
+   "measured": "5335 of 10632194 requests missing",
+   "rule": "at most 0.1% missing"
+  },
+  {
+   "check_name": "charges_equal_events",
+   "passed": true,
+   "measured": "47481.893972500 against 47481.893972500",
+   "rule": "exactly equal"
+  },
+  {
+   "check_name": "invoice_explained",
+   "passed": true,
+   "measured": "largest unexplained line 0.000000",
+   "rule": "at most 0.01 USD on any line"
+  },
+  {
+   "check_name": "closed_months_not_restated",
+   "passed": true,
+   "measured": "0 closed months changed",
+   "rule": "posted totals of closed months never move"
+  }
+ ]
+}

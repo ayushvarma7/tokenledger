@@ -1,0 +1,4 @@
+rule,hours_alerting,days_alerting,share_of_failures_caught,share_of_july_stretch_caught
+1 over 20% for one hour,63,27,0.3062,0.1557
+2 over 10% for one hour,341,72,0.9281,0.9995
+3 over 5% for one hour,489,102,0.9482,0.9995
