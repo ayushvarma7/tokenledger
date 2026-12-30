@@ -20,8 +20,8 @@ models:
   tokenledger:
     +persist_docs: {relation: true, columns: true}
     staging: {+schema: silver}
-    silver: {+schema: silver}
-    gold: {+schema: gold}
+    silver: {+schema: silver, +materialized: table}
+    gold: {+schema: gold, +materialized: table}
 seeds:
   tokenledger:
     +schema: silver

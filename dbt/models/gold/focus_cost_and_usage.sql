@@ -1,4 +1,3 @@
-{{ config(materialized='view') }}
 -- Charges in FOCUS 1.5 column names so they can sit beside cloud bills. Aligned, not certified.
 select cast(posting_month as timestamp) as BillingPeriodStart,
        cast(add_months(posting_month, 1) as timestamp) as BillingPeriodEnd,

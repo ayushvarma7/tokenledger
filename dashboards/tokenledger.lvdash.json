@@ -1,0 +1,1354 @@
+{
+ "datasets": [
+  {
+   "name": "totals",
+   "displayName": "totals",
+   "queryLines": [
+    "select sum(cost_usd) as metered_usd, sum(tokens) as tokens,\n            sum(case when token_direction = 'Input' then requests end) as requests,\n            (select sum(invoice_usd) - sum(metered_usd) from workspace.tokenledger_published.recon_invoice) as over_invoiced_usd,\n            (select sum(held_usd) from workspace.tokenledger_published.replayed_day) as copied_usd,\n            (select sum(failed_requests) / sum(requests) from workspace.tokenledger_published.fct_usage_hourly) as failure_rate\n            from workspace.tokenledger_published.fct_charge"
+   ]
+  },
+  {
+   "name": "monthly",
+   "displayName": "monthly",
+   "queryLines": [
+    "select date_format(posting_month, 'yyyy-MM') as month, model,\n            sum(cost_usd) as cost_usd from workspace.tokenledger_published.fct_charge group by 1, 2 order by 1"
+   ]
+  },
+  {
+   "name": "shares",
+   "displayName": "shares",
+   "queryLines": [
+    "select concat(model, ' ', lower(token_direction)) as flow,\n            stack(2, 'Share of tokens', share_of_tokens, 'Share of cost', share_of_cost)\n            as (measure, share) from (-- Are the biggest token flows also the biggest costs?\nselect model, token_direction, sum(tokens) as tokens,\n       round(sum(tokens) / sum(sum(tokens)) over (), 4) as share_of_tokens,\n       round(sum(cost_usd), 2) as cost_usd,\n       round(sum(cost_usd) / sum(sum(cost_usd)) over (), 4) as share_of_cost\nfrom workspace.tokenledger_published.fct_charge group by 1, 2 order by cost_usd desc)"
+   ]
+  },
+  {
+   "name": "turns",
+   "displayName": "turns",
+   "queryLines": [
+    "-- How does the cost of a chat turn grow as the conversation gets longer? (June to September 2024)\n-- history_share is an upper estimate: the part of the prompt no longer than the previous prompt plus answer.\nselect least(turn, 15) as turn, count(*) as turns, round(avg(input_tokens), 0) as average_input,\n       percentile_approx(input_tokens, 0.5) as median_input, round(avg(output_tokens), 0) as average_output,\n       round(avg(list_value_usd), 6) as average_cost_usd,\n       round(sum(case when input_tokens >= previous_total_tokens then previous_total_tokens else 0 end)\n             / sum(input_tokens), 4) as history_share\nfrom workspace.tokenledger_published.fct_session_turn group by 1 order by 1"
+   ]
+  },
+  {
+   "name": "bridge",
+   "displayName": "bridge",
+   "queryLines": [
+    "select date_format(billing_month, 'yyyy-MM') as month,\n            stack(3, 'Copied days', copied_days_usd, 'Held or unreadable', held_or_unreadable_usd,\n            'Old price charged', old_price_usd) as (cause, usd)\n            from (-- Why is the provider invoice higher than metered cost?\nselect billing_month, round(sum(invoice_usd), 2) as invoice_usd, round(sum(metered_usd), 2) as metered_usd,\n       round(sum(copied_days_usd), 2) as copied_days_usd, round(sum(held_or_unreadable_usd), 2) as held_or_unreadable_usd,\n       round(sum(price_usd), 2) as old_price_usd, round(sum(unexplained_volume_usd), 4) as unexplained_usd\nfrom workspace.tokenledger_published.recon_invoice group by 1 order by 1)"
+   ]
+  },
+  {
+   "name": "copied",
+   "displayName": "copied",
+   "queryLines": [
+    "select usage_date, copy_of_date, copied_requests,\n            round(held_usd, 2) as held_usd from workspace.tokenledger_published.replayed_day order by usage_date"
+   ]
+  },
+  {
+   "name": "gate",
+   "displayName": "gate",
+   "queryLines": [
+    "select check_name, passed, measured, rule from workspace.tokenledger_ops.gate_history\n            where run_at = (select max(run_at) from workspace.tokenledger_ops.gate_history)"
+   ]
+  },
+  {
+   "name": "held",
+   "displayName": "held",
+   "queryLines": [
+    "-- What was received but not billed, and why?\nselect reason, requests, round(known_value_usd, 2) as known_value_usd from workspace.tokenledger_published.held_usage order by requests desc"
+   ]
+  },
+  {
+   "name": "teams",
+   "displayName": "teams",
+   "queryLines": [
+    "-- Cost per team against budget, September 2024. Teams and budgets are generated: a chargeback demonstration.\nselect t.cost_center, t.team, t.monthly_budget_usd, round(coalesce(sum(c.cost_usd), 0), 2) as cost_usd,\n       round(coalesce(sum(c.cost_usd), 0) - t.monthly_budget_usd, 2) as over_budget_usd\nfrom workspace.tokenledger_published.dim_team t left join workspace.tokenledger_published.fct_charge c\n  on c.team = t.team and c.posting_month = date '2024-09-01'\ngroup by all order by cost_usd desc"
+   ]
+  },
+  {
+   "name": "failures",
+   "displayName": "failures",
+   "queryLines": [
+    "select date_trunc('WEEK', usage_date) as week,\n            sum(failed_requests) / sum(requests) as failure_rate from workspace.tokenledger_published.fct_usage_hourly\n            group by 1 order by 1"
+   ]
+  },
+  {
+   "name": "incidents",
+   "displayName": "incidents",
+   "queryLines": [
+    "-- Which failure incidents hurt most?\nselect started_local, minutes, requests, failed_requests, round(failure_rate, 4) as failure_rate\nfrom workspace.tokenledger_published.fct_failure_incident order by failed_requests desc limit 10"
+   ]
+  },
+  {
+   "name": "alerts",
+   "displayName": "alerts",
+   "queryLines": [
+    "select monitor, stack(3, 'Right', right_alerts, 'False', false_alerts,\n            'Missed', missed) as (outcome, alerts) from (-- Is a spend alert on arrival time worse than one on event time? Judged against hindsight.\n-- flush windows: the first 10 minutes after weekly telemetry maintenance, when held events arrive.\nwith w as (\n    select *, dayofweek(window_local) = 1 and date_format(window_local, 'HH:mm') in ('11:00', '11:05') as is_flush\n    from workspace.tokenledger_published.spend_alert\n), v as (\n    select 'arrival time' as monitor, arrival_alert as raised, actual_alert as real, is_flush from w\n    union all select 'event time, 10 minute wait', event_alert, actual_alert, is_flush from w\n)\nselect monitor, count_if(raised and real) as right_alerts, count_if(raised and not real) as false_alerts,\n       count_if(not raised and real) as missed, count_if(raised and not real and is_flush) as false_after_maintenance,\n       round(count_if(raised and real) / count_if(raised), 4) as precision,\n       round(count_if(raised and real) / count_if(real), 4) as recall\nfrom v group by monitor order by monitor)"
+   ]
+  },
+  {
+   "name": "hours",
+   "displayName": "hours",
+   "queryLines": [
+    "select hour(usage_hour) as local_hour, workload, sum(requests) as requests\n            from workspace.tokenledger_published.fct_usage_hourly group by 1, 2 order by 1"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "spend",
+   "displayName": "Spend",
+   "layout": [
+    {
+     "widget": {
+      "name": "note_spend",
+      "multilineTextboxSpec": {
+       "lines": [
+        "Real request logs (BurstGPT) valued at published list prices. **Not what the operators paid.** The trace has no data for March to May 2024."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "c_cost",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "totals",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "metered_usd",
+           "expression": "`metered_usd`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "frame": {
+        "showTitle": true,
+        "title": "Metered cost"
+       },
+       "encodings": {
+        "value": {
+         "fieldName": "metered_usd",
+         "displayName": "Metered cost",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 1,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "c_requests",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "totals",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "requests",
+           "expression": "`requests`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "frame": {
+        "showTitle": true,
+        "title": "Billed requests"
+       },
+       "encodings": {
+        "value": {
+         "fieldName": "requests",
+         "displayName": "Billed requests",
+         "format": {
+          "type": "number-plain",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 1,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "c_tokens",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "totals",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "tokens",
+           "expression": "`tokens`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "frame": {
+        "showTitle": true,
+        "title": "Billed tokens"
+       },
+       "encodings": {
+        "value": {
+         "fieldName": "tokens",
+         "displayName": "Billed tokens",
+         "format": {
+          "type": "number-plain",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 1,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "monthly",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "monthly",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "month",
+           "expression": "`month`"
+          },
+          {
+           "name": "cost_usd",
+           "expression": "`cost_usd`"
+          },
+          {
+           "name": "model",
+           "expression": "`model`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "month",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "month"
+        },
+        "y": {
+         "fieldName": "cost_usd",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         },
+         "displayName": "cost usd"
+        },
+        "color": {
+         "fieldName": "model",
+         "displayName": "model",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "gpt-4",
+            "color": "#257de0"
+           },
+           {
+            "value": "gpt-3.5-turbo",
+            "color": "#f47230"
+           }
+          ]
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Cost by billing month"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "shares",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "shares",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "flow",
+           "expression": "`flow`"
+          },
+          {
+           "name": "share",
+           "expression": "`share`"
+          },
+          {
+           "name": "measure",
+           "expression": "`measure`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "flow",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "flow"
+        },
+        "y": {
+         "fieldName": "share",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "displayName": "share"
+        },
+        "color": {
+         "fieldName": "measure",
+         "displayName": "measure",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Share of tokens",
+            "color": "#f47230"
+           },
+           {
+            "value": "Share of cost",
+            "color": "#257de0"
+           }
+          ]
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "GPT-4 is a small share of tokens and most of the cost"
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 3,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "turns",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "turns",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "turn",
+           "expression": "`turn`"
+          },
+          {
+           "name": "average_input",
+           "expression": "`average_input`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "turn",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "turn"
+        },
+        "y": {
+         "fieldName": "average_input",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-plain",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "displayName": "average input"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Average prompt size by turn of a chat"
+       },
+       "mark": {
+        "colors": [
+         "#257de0"
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 9,
+      "width": 6,
+      "height": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "control",
+   "displayName": "Billing control",
+   "layout": [
+    {
+     "widget": {
+      "name": "note_control",
+      "multilineTextboxSpec": {
+       "lines": [
+        "The invoice is generated, with two billing errors built in. The copied days are real and were found in the published source file."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "c_over",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "totals",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "over_invoiced_usd",
+           "expression": "`over_invoiced_usd`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "frame": {
+        "showTitle": true,
+        "title": "Invoice above metered cost"
+       },
+       "encodings": {
+        "value": {
+         "fieldName": "over_invoiced_usd",
+         "displayName": "Invoice above metered cost",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 1,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "c_copied",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "totals",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "copied_usd",
+           "expression": "`copied_usd`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "frame": {
+        "showTitle": true,
+        "title": "Copied days held back"
+       },
+       "encodings": {
+        "value": {
+         "fieldName": "copied_usd",
+         "displayName": "Copied days held back",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 1,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "bridge",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "bridge",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "month",
+           "expression": "`month`"
+          },
+          {
+           "name": "usd",
+           "expression": "`usd`"
+          },
+          {
+           "name": "cause",
+           "expression": "`cause`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "month",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "month"
+        },
+        "y": {
+         "fieldName": "usd",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         },
+         "displayName": "usd"
+        },
+        "color": {
+         "fieldName": "cause",
+         "displayName": "cause",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Copied days",
+            "color": "#257de0"
+           },
+           {
+            "value": "Held or unreadable",
+            "color": "#f47230"
+           },
+           {
+            "value": "Old price charged",
+            "color": "#00b894"
+           }
+          ]
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Why the invoice differs, by month"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "copied",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "copied",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "usage_date",
+           "expression": "`usage_date`"
+          },
+          {
+           "name": "copy_of_date",
+           "expression": "`copy_of_date`"
+          },
+          {
+           "name": "copied_requests",
+           "expression": "`copied_requests`"
+          },
+          {
+           "name": "held_usd",
+           "expression": "`held_usd`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "frame": {
+        "showTitle": true,
+        "title": "Days that repeat an earlier day second for second"
+       },
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "usage_date",
+          "displayName": "usage date"
+         },
+         {
+          "fieldName": "copy_of_date",
+          "displayName": "copy of date"
+         },
+         {
+          "fieldName": "copied_requests",
+          "displayName": "copied requests"
+         },
+         {
+          "fieldName": "held_usd",
+          "displayName": "held usd"
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 9,
+      "width": 3,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "held",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "held",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "reason",
+           "expression": "`reason`"
+          },
+          {
+           "name": "requests",
+           "expression": "`requests`"
+          },
+          {
+           "name": "known_value_usd",
+           "expression": "`known_value_usd`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "frame": {
+        "showTitle": true,
+        "title": "Received but not billed"
+       },
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "reason",
+          "displayName": "reason"
+         },
+         {
+          "fieldName": "requests",
+          "displayName": "requests"
+         },
+         {
+          "fieldName": "known_value_usd",
+          "displayName": "known value usd"
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 9,
+      "width": 3,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "gate",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "gate",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "check_name",
+           "expression": "`check_name`"
+          },
+          {
+           "name": "passed",
+           "expression": "`passed`"
+          },
+          {
+           "name": "measured",
+           "expression": "`measured`"
+          },
+          {
+           "name": "rule",
+           "expression": "`rule`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "frame": {
+        "showTitle": true,
+        "title": "Latest publish gate"
+       },
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "check_name",
+          "displayName": "check name"
+         },
+         {
+          "fieldName": "passed",
+          "displayName": "passed"
+         },
+         {
+          "fieldName": "measured",
+          "displayName": "measured"
+         },
+         {
+          "fieldName": "rule",
+          "displayName": "rule"
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 16,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "note_teams",
+      "multilineTextboxSpec": {
+       "lines": [
+        "**Teams and budgets below are generated**, to show chargeback."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 21,
+      "width": 6,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "teams",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "teams",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "cost_center",
+           "expression": "`cost_center`"
+          },
+          {
+           "name": "team",
+           "expression": "`team`"
+          },
+          {
+           "name": "monthly_budget_usd",
+           "expression": "`monthly_budget_usd`"
+          },
+          {
+           "name": "cost_usd",
+           "expression": "`cost_usd`"
+          },
+          {
+           "name": "over_budget_usd",
+           "expression": "`over_budget_usd`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "frame": {
+        "showTitle": true,
+        "title": "September 2024 cost against budget"
+       },
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "cost_center",
+          "displayName": "cost center"
+         },
+         {
+          "fieldName": "team",
+          "displayName": "team"
+         },
+         {
+          "fieldName": "monthly_budget_usd",
+          "displayName": "monthly budget usd"
+         },
+         {
+          "fieldName": "cost_usd",
+          "displayName": "cost usd"
+         },
+         {
+          "fieldName": "over_budget_usd",
+          "displayName": "over budget usd"
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 22,
+      "width": 6,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "reliability",
+   "displayName": "Reliability",
+   "layout": [
+    {
+     "widget": {
+      "name": "c_failure",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "totals",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "failure_rate",
+           "expression": "`failure_rate`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "frame": {
+        "showTitle": true,
+        "title": "Failed requests"
+       },
+       "encodings": {
+        "value": {
+         "fieldName": "failure_rate",
+         "displayName": "Failed requests",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "failures",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "failures",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "week",
+           "expression": "`week`"
+          },
+          {
+           "name": "failure_rate",
+           "expression": "`failure_rate`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "week",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "week"
+        },
+        "y": {
+         "fieldName": "failure_rate",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "displayName": "failure rate"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Weekly failure rate"
+       },
+       "mark": {
+        "colors": [
+         "#257de0"
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "incidents",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "incidents",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "started_local",
+           "expression": "`started_local`"
+          },
+          {
+           "name": "minutes",
+           "expression": "`minutes`"
+          },
+          {
+           "name": "requests",
+           "expression": "`requests`"
+          },
+          {
+           "name": "failed_requests",
+           "expression": "`failed_requests`"
+          },
+          {
+           "name": "failure_rate",
+           "expression": "`failure_rate`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "frame": {
+        "showTitle": true,
+        "title": "Largest failure incidents"
+       },
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "started_local",
+          "displayName": "started local"
+         },
+         {
+          "fieldName": "minutes",
+          "displayName": "minutes"
+         },
+         {
+          "fieldName": "requests",
+          "displayName": "requests"
+         },
+         {
+          "fieldName": "failed_requests",
+          "displayName": "failed requests"
+         },
+         {
+          "fieldName": "failure_rate",
+          "displayName": "failure rate"
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 8,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "alerts",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "alerts",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "monitor",
+           "expression": "`monitor`"
+          },
+          {
+           "name": "alerts",
+           "expression": "`alerts`"
+          },
+          {
+           "name": "outcome",
+           "expression": "`outcome`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "monitor",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "monitor"
+        },
+        "y": {
+         "fieldName": "alerts",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-plain",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "displayName": "alerts"
+        },
+        "color": {
+         "fieldName": "outcome",
+         "displayName": "outcome",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Right",
+            "color": "#257de0"
+           },
+           {
+            "value": "False",
+            "color": "#f47230"
+           },
+           {
+            "value": "Missed",
+            "color": "#f2a600"
+           }
+          ]
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Spend alerts: arrival time against event time"
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 14,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "hours",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "hours",
+         "disaggregated": true,
+         "fields": [
+          {
+           "name": "local_hour",
+           "expression": "`local_hour`"
+          },
+          {
+           "name": "requests",
+           "expression": "`requests`"
+          },
+          {
+           "name": "workload",
+           "expression": "`workload`"
+          }
+         ]
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "local_hour",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "local hour"
+        },
+        "y": {
+         "fieldName": "requests",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-plain",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "displayName": "requests"
+        },
+        "color": {
+         "fieldName": "workload",
+         "displayName": "workload",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "api",
+            "color": "#257de0"
+           },
+           {
+            "value": "chat",
+            "color": "#f47230"
+           }
+          ]
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Requests by local hour"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 14,
+      "width": 3,
+      "height": 6
+     }
+    }
+   ]
+  }
+ ]
+}

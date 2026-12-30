@@ -1,0 +1,6 @@
+resources:
+  dashboards:
+    usage:
+      display_name: TokenLedger
+      file_path: ../dashboards/tokenledger.lvdash.json
+      warehouse_id: ${var.warehouse_id}
