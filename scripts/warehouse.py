@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+import threading
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 
 from databricks import sql
@@ -15,7 +17,12 @@ NAMES = {layer: f"{CATALOG}.{PREFIX}_{layer}"
          for layer in ("bronze", "silver", "gold", "published", "ops")}
 
 
+LOCK = threading.Lock()
+
+
+@lru_cache(maxsize=1)
 def settings() -> tuple[str, str, str]:
+    """Host, warehouse path and short-lived token. Asked for once, kept in memory only."""
     w = WorkspaceClient()
     warehouse = next(iter(w.warehouses.list()))
     token = w.config.authenticate()["Authorization"].removeprefix("Bearer ")
@@ -24,7 +31,8 @@ def settings() -> tuple[str, str, str]:
 
 @contextmanager
 def cursor():
-    host, path, token = settings()
+    with LOCK:
+        host, path, token = settings()
     with sql.connect(server_hostname=host, http_path=path, access_token=token) as con, \
             con.cursor() as cur:
         yield cur

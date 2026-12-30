@@ -18,21 +18,21 @@
    "name": "shares",
    "displayName": "shares",
    "queryLines": [
-    "select concat(model, ' ', lower(token_direction)) as flow,\n            stack(2, 'Share of tokens', share_of_tokens, 'Share of cost', share_of_cost)\n            as (measure, share) from (-- Are the biggest token flows also the biggest costs?\nselect model, token_direction, sum(tokens) as tokens,\n       round(sum(tokens) / sum(sum(tokens)) over (), 4) as share_of_tokens,\n       round(sum(cost_usd), 2) as cost_usd,\n       round(sum(cost_usd) / sum(sum(cost_usd)) over (), 4) as share_of_cost\nfrom workspace.tokenledger_published.fct_charge group by 1, 2 order by cost_usd desc)"
+    "select concat(model, ' ', lower(token_direction)) as flow,\n            stack(2, 'Share of tokens', double(share_of_tokens), 'Share of cost', double(share_of_cost))\n            as (measure, share) from (-- Are the biggest token flows also the biggest costs?\nselect model, token_direction, sum(tokens) as tokens,\n       round(sum(tokens) / sum(sum(tokens)) over (), 4) as share_of_tokens,\n       round(sum(cost_usd), 2) as cost_usd,\n       round(sum(cost_usd) / sum(sum(cost_usd)) over (), 4) as share_of_cost\nfrom workspace.tokenledger_published.fct_charge group by 1, 2 order by cost_usd desc)"
    ]
   },
   {
    "name": "turns",
    "displayName": "turns",
    "queryLines": [
-    "-- How does the cost of a chat turn grow as the conversation gets longer? (June to September 2024)\n-- history_share is an upper estimate: the part of the prompt no longer than the previous prompt plus answer.\nselect least(turn, 15) as turn, count(*) as turns, round(avg(input_tokens), 0) as average_input,\n       percentile_approx(input_tokens, 0.5) as median_input, round(avg(output_tokens), 0) as average_output,\n       round(avg(list_value_usd), 6) as average_cost_usd,\n       round(sum(case when input_tokens >= previous_total_tokens then previous_total_tokens else 0 end)\n             / sum(input_tokens), 4) as history_share\nfrom workspace.tokenledger_published.fct_session_turn group by 1 order by 1"
+    "-- How does a chat turn change as the conversation gets longer? (June to September 2024)\n-- full_history_share: share of turns whose prompt is at least as long as the previous prompt plus answer.\nselect least(turn, 15) as turn, count(*) as turns, round(avg(input_tokens), 0) as average_input,\n       percentile_approx(input_tokens, 0.5) as median_input, round(avg(output_tokens), 0) as average_output,\n       round(avg(list_value_usd), 6) as average_cost_usd,\n       round(avg(case when previous_total_tokens is null then null\n                      when input_tokens >= previous_total_tokens then 1.0 else 0.0 end), 4) as full_history_share\nfrom workspace.tokenledger_published.fct_session_turn group by 1 order by 1"
    ]
   },
   {
    "name": "bridge",
    "displayName": "bridge",
    "queryLines": [
-    "select date_format(billing_month, 'yyyy-MM') as month,\n            stack(3, 'Copied days', copied_days_usd, 'Held or unreadable', held_or_unreadable_usd,\n            'Old price charged', old_price_usd) as (cause, usd)\n            from (-- Why is the provider invoice higher than metered cost?\nselect billing_month, round(sum(invoice_usd), 2) as invoice_usd, round(sum(metered_usd), 2) as metered_usd,\n       round(sum(copied_days_usd), 2) as copied_days_usd, round(sum(held_or_unreadable_usd), 2) as held_or_unreadable_usd,\n       round(sum(price_usd), 2) as old_price_usd, round(sum(unexplained_volume_usd), 4) as unexplained_usd\nfrom workspace.tokenledger_published.recon_invoice group by 1 order by 1)"
+    "select date_format(billing_month, 'yyyy-MM') as month,\n            stack(3, 'Copied days', double(copied_days_usd),\n            'Held or unreadable', double(held_or_unreadable_usd),\n            'Old price charged', double(old_price_usd)) as (cause, usd)\n            from (-- Why is the provider invoice higher than metered cost?\nselect billing_month, round(sum(invoice_usd), 2) as invoice_usd, round(sum(metered_usd), 2) as metered_usd,\n       round(sum(copied_days_usd), 2) as copied_days_usd, round(sum(held_or_unreadable_usd), 2) as held_or_unreadable_usd,\n       round(sum(price_usd), 2) as old_price_usd, round(sum(unexplained_volume_usd), 4) as unexplained_usd\nfrom workspace.tokenledger_published.recon_invoice group by 1 order by 1)"
    ]
   },
   {
@@ -74,7 +74,7 @@
    "name": "incidents",
    "displayName": "incidents",
    "queryLines": [
-    "-- Which failure incidents hurt most?\nselect started_local, minutes, requests, failed_requests, round(failure_rate, 4) as failure_rate\nfrom workspace.tokenledger_published.fct_failure_incident order by failed_requests desc limit 10"
+    "-- Which failure incidents hurt most?\nselect date_format(started_local, 'yyyy-MM-dd HH:mm') as started_local, minutes, requests, failed_requests, round(failure_rate, 4) as failure_rate\nfrom workspace.tokenledger_published.fct_failure_incident order by failed_requests desc limit 10"
    ]
   },
   {

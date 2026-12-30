@@ -33,12 +33,13 @@ def datasets(p: str, g: str, ops: str) -> dict[str, str]:
         "monthly": f"""select date_format(posting_month, 'yyyy-MM') as month, model,
             sum(cost_usd) as cost_usd from {p}.fct_charge group by 1, 2 order by 1""",
         "shares": f"""select concat(model, ' ', lower(token_direction)) as flow,
-            stack(2, 'Share of tokens', share_of_tokens, 'Share of cost', share_of_cost)
+            stack(2, 'Share of tokens', double(share_of_tokens), 'Share of cost', double(share_of_cost))
             as (measure, share) from ({sql('q02_tokens_against_cost', p, g)})""",
         "turns": sql("q05_conversation_growth", p, g),
         "bridge": f"""select date_format(billing_month, 'yyyy-MM') as month,
-            stack(3, 'Copied days', copied_days_usd, 'Held or unreadable', held_or_unreadable_usd,
-            'Old price charged', old_price_usd) as (cause, usd)
+            stack(3, 'Copied days', double(copied_days_usd),
+            'Held or unreadable', double(held_or_unreadable_usd),
+            'Old price charged', double(old_price_usd)) as (cause, usd)
             from ({sql('q10_invoice_bridge', p, g)})""",
         "copied": f"""select usage_date, copy_of_date, copied_requests,
             round(held_usd, 2) as held_usd from {p}.replayed_day order by usage_date""",

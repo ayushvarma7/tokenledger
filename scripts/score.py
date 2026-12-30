@@ -24,6 +24,14 @@ QUERIES = {
                "count_if(deliveries > 1) as repeated from ${silver}.usage_event",
     "late": "select count(*) as events from ${gold}.billable_event "
             "where decision = 'BILLED' and posting_month > trunc(usage_date, 'MM')",
+    # The same list prices applied with less care, to show what each control is worth.
+    "naive": """
+        select cast(sum(b.list_value_usd * b.deliveries) as double) as every_message_usd,
+               cast(sum(b.list_value_usd) as double) as unique_ids_usd,
+               cast(sum(case when b.decision = 'BILLED' then b.list_value_usd end) as double)
+                   as ledger_usd
+        from ${gold}.billable_event b
+        where b.decision in ('BILLED', 'REPLAYED_BLOCK', 'CONFLICTING_PAYLOAD')""",
 }
 
 
@@ -33,7 +41,7 @@ def fetch(item):
 
 
 def main() -> None:
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(6) as pool:
         got = dict(pool.map(fetch, QUERIES.items()))
     con = connect()
     for name, table in got.items():
@@ -63,6 +71,14 @@ def main() -> None:
         select count(*) filter (t.event_id is not null and c.event_id is not null),
                count(*) filter (t.event_id is null), count(*) filter (c.event_id is null)
         from truth t full join copied c using (event_id)""").fetchone()
+    # Copies not flagged: held for another reason, or billed because their twin was held.
+    slipped = con.execute("""
+        select count(*) filter (h.event_id is not null), count(*) filter (h.event_id is null),
+               sum(case when h.event_id is null then (k.input_tokens
+                   * (case k.model when 'gpt-4' then 30 else 1 end) + k.output_tokens
+                   * (case k.model when 'gpt-4' then 60 else 2 end)) / 1e6 end)
+        from truth t anti join copied c using (event_id) join key k using (event_id)
+        left join held h using (event_id)""").fetchone()
     # Billed usage must equal the source minus copied days and held events, for every day and model.
     diff = con.execute("""
         with want as (select event_time::date as usage_date, model, count(*) as n,
@@ -75,7 +91,11 @@ def main() -> None:
         select count(*), count(*) filter (w.n is distinct from h.n
                                           or w.tokens is distinct from h.tokens)
         from want w full join have h using (usage_date, model)""").fetchone()
-    out = {"faults": rows, "copied_requests": {"correct": tp, "wrongly_held": fp, "missed": fn},
+    out = {"faults": rows, "copied_requests": {"correct": tp, "wrongly_held": fp, "missed": fn,
+                               "missed_but_held_anyway": slipped[0],
+                               "missed_and_billed": slipped[1],
+                               "missed_and_billed_usd": round(slipped[2], 2)},
+           "cost_by_method": got["naive"].to_pylist()[0],
            "day_model_groups": diff[0], "day_model_groups_that_differ": diff[1],
            "events_messages_repeated": got["repeats"].to_pylist()[0],
            "requests_posted_as_corrections": got["late"].to_pylist()[0]["events"]}

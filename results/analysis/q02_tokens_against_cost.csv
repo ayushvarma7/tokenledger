@@ -1,0 +1,5 @@
+model,token_direction,tokens,share_of_tokens,cost_usd,share_of_cost
+gpt-4,Input,1040870176,0.2198,31226.11,0.6576
+gpt-4,Output,222296232,0.0469,13337.77,0.2809
+gpt-3.5-turbo,Input,3015533904,0.6368,2141.95,0.0451
+gpt-3.5-turbo,Output,456511405,0.0964,776.07,0.0163

@@ -1,0 +1,60 @@
+{
+ "faults": [
+  {
+   "fault": "truncated",
+   "held_as": "UNREADABLE",
+   "correct": 2075,
+   "wrongly_held": 0,
+   "missed": 0
+  },
+  {
+   "fault": "missing_time",
+   "held_as": "MISSING_FIELD",
+   "correct": 1071,
+   "wrongly_held": 0,
+   "missed": 0
+  },
+  {
+   "fault": "negative_tokens",
+   "held_as": "NEGATIVE_TOKENS",
+   "correct": 1096,
+   "wrongly_held": 0,
+   "missed": 0
+  },
+  {
+   "fault": "unknown_model",
+   "held_as": "UNKNOWN_MODEL",
+   "correct": 1093,
+   "wrongly_held": 0,
+   "missed": 0
+  },
+  {
+   "fault": "conflict",
+   "held_as": "CONFLICTING_PAYLOAD",
+   "correct": 2129,
+   "wrongly_held": 0,
+   "missed": 0
+  }
+ ],
+ "copied_requests": {
+  "correct": 1378018,
+  "wrongly_held": 0,
+  "missed": 1862,
+  "missed_but_held_anyway": 906,
+  "missed_and_billed": 956,
+  "missed_and_billed_usd": 1.28
+ },
+ "cost_by_method": {
+  "every_message_usd": 49821.5369755,
+  "unique_ids_usd": 49069.421473,
+  "ledger_usd": 47481.8939725
+ },
+ "day_model_groups": 457,
+ "day_model_groups_that_differ": 0,
+ "events_messages_repeated": {
+  "events": 10632194,
+  "messages": 10793469,
+  "repeated": 161275
+ },
+ "requests_posted_as_corrections": 3311
+}

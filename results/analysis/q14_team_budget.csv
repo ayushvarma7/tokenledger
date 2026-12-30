@@ -1,0 +1,14 @@
+cost_center,team,monthly_budget_usd,cost_usd,over_budget_usd
+CC-100,search,2500.00,4181.40,1681.40
+CC-210,support-assistant,2000.00,3232.43,1232.43
+CC-300,research,1500.00,2122.51,622.51
+CC-220,content,1000.00,2007.50,1007.50
+CC-110,data-platform,900.00,1788.05,888.05
+CC-310,education,1200.00,1787.88,587.88
+CC-230,sales,700.00,1146.65,446.65
+CC-400,legal,600.00,826.59,226.59
+CC-120,security,500.00,596.21,96.21
+CC-410,finance,350.00,498.84,148.84
+CC-900,sandbox,150.00,488.34,338.34
+CC-000,Unallocated,0.00,244.50,244.50
+CC-420,hr,150.00,110.41,-39.59

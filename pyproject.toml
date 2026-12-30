@@ -8,6 +8,7 @@ src = ["ingest", "jobs", "analysis", "scripts"]
 
 [tool.ruff.lint.per-file-ignores]
 "finance/*" = ["E501"]
+"tests/test_workbook.py" = ["E501"]
 "dashboards/*" = ["E501"]
 
 [tool.ruff.lint]

@@ -1,0 +1,8 @@
+{
+ "rebuilt_rows": 10632194,
+ "incremental_rows": 10632194,
+ "only_in_rebuild": 0,
+ "only_in_incremental": 0,
+ "bronze_batches": 5,
+ "same": true
+}

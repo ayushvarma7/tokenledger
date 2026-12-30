@@ -2,7 +2,7 @@ PY := .venv/bin/python
 WAREHOUSE = $(shell databricks warehouses list -o json | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['id'])")
 
 .PHONY: setup test download profile events kafka-up wave status score analysis local-analysis \
-	dashboard workbook charts deploy run drill kafka-down
+	dashboard workbook charts deploy run drill rerun-drill incremental-check kafka-down
 
 setup:
 	python3.12 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
@@ -17,7 +17,7 @@ events:
 kafka-up:
 	docker compose up -d --wait
 wave:           ## make wave N=1 : publish to Kafka, land, upload
-	$(PY) ingest/produce.py $(N) $(if $(filter 1,$(N)),--reset) && $(PY) ingest/land.py && $(PY) ingest/upload.py $(N)
+	$(PY) ingest/produce.py $(N) $(if $(filter 1,$(N)),--reset) && $(PY) ingest/land.py $(if $(filter 1,$(N)),--fresh) && $(PY) ingest/upload.py $(N)
 deploy:
 	$(PY) dashboards/build.py && BUNDLE_VAR_warehouse_id=$(WAREHOUSE) databricks bundle deploy
 run:
@@ -38,5 +38,9 @@ workbook:
 	$(PY) finance/build_workbook.py
 drill:
 	$(PY) scripts/kill_drill.py
+rerun-drill:
+	$(PY) scripts/rerun_drill.py
+incremental-check:
+	$(PY) scripts/check_incremental.py
 kafka-down:     ## also deletes the topic data
 	docker compose down -v

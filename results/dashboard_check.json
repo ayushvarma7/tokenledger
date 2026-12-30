@@ -1,0 +1,67 @@
+[
+ {
+  "dataset": "totals",
+  "rows": 1,
+  "missing_fields": []
+ },
+ {
+  "dataset": "monthly",
+  "rows": 20,
+  "missing_fields": []
+ },
+ {
+  "dataset": "shares",
+  "rows": 8,
+  "missing_fields": []
+ },
+ {
+  "dataset": "turns",
+  "rows": 15,
+  "missing_fields": []
+ },
+ {
+  "dataset": "bridge",
+  "rows": 24,
+  "missing_fields": []
+ },
+ {
+  "dataset": "copied",
+  "rows": 10,
+  "missing_fields": []
+ },
+ {
+  "dataset": "gate",
+  "rows": 6,
+  "missing_fields": []
+ },
+ {
+  "dataset": "held",
+  "rows": 7,
+  "missing_fields": []
+ },
+ {
+  "dataset": "teams",
+  "rows": 13,
+  "missing_fields": []
+ },
+ {
+  "dataset": "failures",
+  "rows": 35,
+  "missing_fields": []
+ },
+ {
+  "dataset": "incidents",
+  "rows": 10,
+  "missing_fields": []
+ },
+ {
+  "dataset": "alerts",
+  "rows": 6,
+  "missing_fields": []
+ },
+ {
+  "dataset": "hours",
+  "rows": 48,
+  "missing_fields": []
+ }
+]

@@ -30,7 +30,7 @@ def main() -> None:
     only = sys.argv[1:]
     files = [p for p in sorted((ROOT / "analysis").glob("q*.sql"))
              if not only or p.stem.split("_")[0] in only]
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(6) as pool:
         for name in pool.map(run, files):
             print(name)
 

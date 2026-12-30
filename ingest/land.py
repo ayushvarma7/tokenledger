@@ -111,8 +111,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--folder", type=Path, default=LANDING)
     ap.add_argument("--chunk", type=int, default=100_000)
+    ap.add_argument("--fresh", action="store_true", help="delete landed files, for a new topic")
     args = ap.parse_args()
     k = config()["kafka"]
+    if args.fresh:
+        for path in [*args.folder.glob("p*.jsonl.gz"), args.folder / "runs.jsonl"]:
+            path.unlink(missing_ok=True)
     before = {p.name for p in args.folder.glob("p*.jsonl.gz")}
     out = land(args.folder, k["bootstrap"], k["topic"], args.chunk)
     new = sorted({p.name for p in args.folder.glob("p*.jsonl.gz")} - before)

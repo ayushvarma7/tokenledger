@@ -1,5 +1,6 @@
 """Publish billing tables only if every gate check passes; else keep the last good version."""
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from pyspark.sql import SparkSession
 
@@ -22,8 +23,12 @@ def main() -> None:
     failed = [c["check_name"] for c in checks if not c["passed"]]
     if failed or not checks:
         raise SystemExit(f"not published, failed checks: {failed or 'no checks found'}")
-    for table in TABLES:
+
+    def publish(table: str) -> None:
         spark.sql(f"CREATE OR REPLACE TABLE {out}.{table} DEEP CLONE {gold}.{table}")
+
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(publish, TABLES))
     print(f"published {len(TABLES)} tables")
 
 
