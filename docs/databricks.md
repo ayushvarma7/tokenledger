@@ -8,9 +8,9 @@ Four steps, each waiting for the one before. If a step fails, the later ones do 
 ```mermaid
 flowchart LR
   A["1. check_landing<br/>delivery complete?"] --> B["2. ingest_bronze<br/>Auto Loader"] --> C["3. dbt_build<br/>19 models, 27 tests"] --> D["4. publish_gate<br/>7 rules"]
-  D -->|all pass| E[(12 published tables)]
-  A -->|gap or no marker| X[Stop, nothing loaded]
-  D -->|any fails| Y[Stop, last good version stays]
+  D -->|all pass| E[("12 published tables")]
+  A -->|gap or no marker| X["Stop, nothing loaded"]
+  D -->|any fails| Y["Stop, last good version stays"]
 ```
 
 ![One run of the job with recorded times and output](img/job_run.png)
@@ -29,7 +29,7 @@ The job is defined in [resources/job.yml](../resources/job.yml). Its daily sched
 ## 2. The tables
 ![Rows in each layer after the run](img/table_layers.png)
 
-*Row counts read from the workspace after the run.*
+*Drawn from row counts read from the workspace after the run, not a screenshot.*
 
 ## 3. The lineage
 ![dbt lineage graph](img/dbt_lineage.png)
@@ -43,30 +43,30 @@ Each table is documented with its columns and tests:
 ## 4. What happens to one event
 ```mermaid
 flowchart TD
-  M[Kafka message] --> P{Can it be read?}
-  P -->|no| H1[Hold: UNREADABLE,<br/>MISSING_FIELD, NEGATIVE_TOKENS]
-  P -->|yes| D[Group all deliveries of the same id]
-  D --> C{Do they agree?}
-  C -->|no| H2[Hold: CONFLICTING_PAYLOAD]
-  C -->|yes| R{Is there a price for that day?}
-  R -->|no| H3[Hold: UNKNOWN_MODEL<br/>until a price is added]
-  R -->|yes| K{Is the day a copy<br/>of an earlier day?}
-  K -->|yes| H4[Hold: REPLAYED_BLOCK]
-  K -->|no| F{Did the request succeed?}
-  F -->|no| N[Count it, do not bill it]
-  F -->|yes| B[BILLED at that day's price]
+  M["Kafka message"] --> P{"Can it be read?"}
+  P -->|no| H1["Hold: UNREADABLE,<br/>MISSING_FIELD, NEGATIVE_TOKENS"]
+  P -->|yes| D["Group all deliveries of the same id"]
+  D --> C{"Do they agree?"}
+  C -->|no| H2["Hold: CONFLICTING_PAYLOAD"]
+  C -->|yes| R{"Is there a price for that day?"}
+  R -->|no| H3["Hold: UNKNOWN_MODEL<br/>until a price is added"]
+  R -->|yes| K{"Is the day a copy<br/>of an earlier day?"}
+  K -->|yes| H4["Hold: REPLAYED_BLOCK"]
+  K -->|no| F{"Did the request succeed?"}
+  F -->|no| N["Count it, do not bill it"]
+  F -->|yes| B["BILLED at that day's price"]
 ```
 Nothing is dropped. Held events stay in `billable_event` with their reason.
 
 ## 5. Which month pays
 ```mermaid
 flowchart TD
-  U[Billable usage arrives] --> Q{Is its month still open?<br/>closes 3 days after month end}
-  Q -->|yes| A[Charge in the month of use]
-  Q -->|no| B[Charge in the current month,<br/>marked Correction]
-  A --> L{Proof later that<br/>the charge was wrong?}
-  L -->|before close| Z[Never charged]
-  L -->|after close| C[Credit in the current month]
+  U["Billable usage arrives"] --> Q{"Is its month still open?<br/>closes 3 days after month end"}
+  Q -->|yes| A["Charge in the month of use"]
+  Q -->|no| B["Charge in the current month,<br/>marked Correction"]
+  A --> L{"Proof later that<br/>the charge was wrong?"}
+  L -->|before close| Z["Never charged"]
+  L -->|after close| C["Credit in the current month"]
 ```
 A closed month never changes. I rebuilt all eight months from only what had arrived by each close, and [every row matched](../results/close_drill.json).
 
