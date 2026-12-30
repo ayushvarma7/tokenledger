@@ -1,0 +1,157 @@
+[
+ {
+  "day": "2024-01-01",
+  "requests": 77661,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-02",
+  "requests": 244066,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-03",
+  "requests": 167581,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-04",
+  "requests": 221545,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-05",
+  "requests": 11925,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-06",
+  "requests": 13729,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-07",
+  "requests": 9060,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-08",
+  "requests": 77680,
+  "copied": 77661
+ },
+ {
+  "day": "2024-01-09",
+  "requests": 244129,
+  "copied": 244066
+ },
+ {
+  "day": "2024-01-10",
+  "requests": 167627,
+  "copied": 167581
+ },
+ {
+  "day": "2024-01-11",
+  "requests": 221686,
+  "copied": 221545
+ },
+ {
+  "day": "2024-01-12",
+  "requests": 113141,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-13",
+  "requests": 163527,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-14",
+  "requests": 121878,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-15",
+  "requests": 87748,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-16",
+  "requests": 102520,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-17",
+  "requests": 1229,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-18",
+  "requests": 94552,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-19",
+  "requests": 154878,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-20",
+  "requests": 185862,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-21",
+  "requests": 179633,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-22",
+  "requests": 123347,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-23",
+  "requests": 67155,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-24",
+  "requests": 28954,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-25",
+  "requests": 84158,
+  "copied": 0
+ },
+ {
+  "day": "2024-01-26",
+  "requests": 185780,
+  "copied": 185780
+ },
+ {
+  "day": "2024-01-27",
+  "requests": 179633,
+  "copied": 179633
+ },
+ {
+  "day": "2024-01-28",
+  "requests": 123347,
+  "copied": 123347
+ },
+ {
+  "day": "2024-01-29",
+  "requests": 67155,
+  "copied": 67155
+ },
+ {
+  "day": "2024-01-30",
+  "requests": 28954,
+  "copied": 28954
+ },
+ {
+  "day": "2024-01-31",
+  "requests": 84158,
+  "copied": 84158
+ }
+]

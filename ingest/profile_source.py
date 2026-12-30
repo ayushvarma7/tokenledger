@@ -47,6 +47,11 @@ def main() -> None:
         select max(matched / least(x.n, y.n)) as share from hit
         join n x on x.d = d1 join n y on y.d = d2
         where matched / least(x.n, y.n) <= 0.5 and least(x.n, y.n) >= 1000""")
+    daily = rows("select strftime(date '2023-11-01' + d::int, '%Y-%m-%d') as day, "
+                 "count(*) as requests from sig where d between 61 and 91 group by 1 order by 1")
+    held = {r["later_day"]: r["matched"] for r in out["copied_days"]}
+    save("daily_january.json", [{**r, "copied": held.get(61 + i, 0)}
+                                for i, r in enumerate(daily)])
     out["copied_requests"] = sum(r["matched"] for r in out["copied_days"])
     save("profile.json", out)
     print(out["copied_requests"], "requests repeat an earlier day;",

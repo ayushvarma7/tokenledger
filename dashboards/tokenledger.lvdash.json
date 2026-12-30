@@ -4,7 +4,7 @@
    "name": "totals",
    "displayName": "totals",
    "queryLines": [
-    "select sum(cost_usd) as metered_usd, sum(tokens) as tokens,\n            sum(case when token_direction = 'Input' then requests end) as requests,\n            (select sum(invoice_usd) - sum(metered_usd) from workspace.tokenledger_published.recon_invoice) as over_invoiced_usd,\n            (select sum(held_usd) from workspace.tokenledger_published.replayed_day) as copied_usd,\n            (select sum(failed_requests) / sum(requests) from workspace.tokenledger_published.fct_usage_hourly) as failure_rate\n            from workspace.tokenledger_published.fct_charge"
+    "select sum(cost_usd) as metered_usd, sum(tokens) as tokens,\n            sum(case when token_direction = 'Input' then requests end) as requests,\n            (select sum(difference_usd) from workspace.tokenledger_published.recon_invoice) as over_invoiced_usd,\n            (select sum(held_usd) from workspace.tokenledger_published.replayed_day) as copied_usd,\n            (select sum(failed_requests) / sum(requests) from workspace.tokenledger_published.fct_usage_hourly) as failure_rate\n            from workspace.tokenledger_published.fct_charge"
    ]
   },
   {
