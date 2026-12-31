@@ -18,6 +18,9 @@ pre{margin:0;background:var(--wash);border-radius:7px;padding:10px;white-space:p
 .row{display:grid;grid-template-columns:130px 1fr 52px;gap:12px;align-items:center;margin:9px 0}.row b{font-size:14px;text-align:right}.track{height:18px;background:var(--wash);border-radius:4px;position:relative}.track i{position:absolute;top:0;bottom:0;background:var(--s1);border-radius:4px}
 .runs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.run{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:13px;line-height:1.35}.run b{font-size:17px}.good b{color:var(--good)}.bad b{color:var(--bad)}
 table{border-collapse:collapse;width:100%;font-size:13px}td{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.r{text-align:right;font-variant-numeric:tabular-nums;padding-left:8px;overflow-wrap:normal}
+svg{display:block;width:100%;height:auto;min-width:900px}.link{fill:none;stroke:var(--soft);opacity:.45;stroke-width:1.3}.link:hover{stroke:var(--s1);opacity:1;stroke-width:2.5}
+svg rect{fill:var(--card);stroke:var(--edge);stroke-width:1.5}svg text{fill:var(--ink);font-size:11.5px;font-weight:600}svg .sub{fill:var(--soft);font-size:10.5px;font-weight:400}
+.bronze{--edge:#b26a2c}.silver{--edge:#8a9099}.gold{--edge:#c79a00}.ops{--edge:var(--s1)}.key{display:flex;gap:18px;font-size:14px;margin-bottom:14px}.key i{display:inline-block;width:14px;height:14px;border:2px solid var(--edge);border-radius:4px;margin-right:6px;vertical-align:-2px}
 @media(max-width:900px){.steps,.layers{grid-template-columns:1fr}.step::after{display:none}}
 </style>
 </head>
@@ -31,4 +34,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{padding:5px 0;border
 <section id="layers"><h2 style="font-size:26px;margin-top:44px">What each layer holds</h2>
 <p>Rows per table after the run. 10.8 million messages become 10.6 million events, then about 17,000 charge lines.</p>
 <div class="layers">{{LAYERS}}</div></section>
+<section id="lineage"><h2 style="font-size:26px;margin-top:44px">Which table feeds which</h2>
+<p>Unity Catalog recorded {{LINKS}} links by itself while the job ran. This is drawn from that record, not a screenshot. Copies to published tables are shown as a tick. One link is left out: the gate also reads the published charges, to check closed months have not moved.</p>
+<div class="card" style="overflow-x:auto"><div class="key"><span class="bronze"><i></i>Bronze</span><span class="silver"><i></i>Silver</span><span class="gold"><i></i>Gold</span><span class="ops"><i></i>Gate history</span></div>{{LINEAGE}}</div></section>
 </main></body></html>

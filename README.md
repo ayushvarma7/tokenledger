@@ -50,6 +50,10 @@ Perfect fault scores cover the faults I thought of. They do not prove unknown fa
 
 *Drawn from the run record that Databricks returned ([platform.json](results/platform.json)), not a screenshot of its screen.*
 
+![The Spend page of the dashboard: metered cost, requests, tokens, cost by month and prompt size](docs/img/dashboard_spend.png)
+
+*The dashboard's Spend page, drawn from its deployed file and the rows its queries returned on Databricks, not a screenshot. The [Billing control and Reliability pages](docs/databricks.md#4-the-dashboard) are in the walkthrough.*
+
 ![dbt lineage graph from the raw Kafka messages to charges, reconciliation and the publish gate](docs/img/dbt_lineage.png)
 
 *Screenshot of the dbt docs generated from the Databricks tables.*

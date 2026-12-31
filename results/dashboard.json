@@ -1,0 +1,1139 @@
+{
+ "totals": [
+  {
+   "metered_usd": 47481.5797555,
+   "tokens": 4735132943,
+   "requests": 8795159,
+   "over_invoiced_usd": 1615.095771,
+   "copied_usd": 1577.911597,
+   "failure_rate": 0.04880591881848582
+  }
+ ],
+ "monthly": [
+  {
+   "month": "2023-11",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 681.2643655
+  },
+  {
+   "month": "2023-11",
+   "model": "gpt-4",
+   "cost_usd": 3567.03618
+  },
+  {
+   "month": "2023-12",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 309.772537
+  },
+  {
+   "month": "2023-12",
+   "model": "gpt-4",
+   "cost_usd": 3514.47471
+  },
+  {
+   "month": "2024-01",
+   "model": "gpt-4",
+   "cost_usd": 1788.25362
+  },
+  {
+   "month": "2024-01",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 639.782556
+  },
+  {
+   "month": "2024-02",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 44.0109565
+  },
+  {
+   "month": "2024-02",
+   "model": "gpt-4",
+   "cost_usd": 879.14712
+  },
+  {
+   "month": "2024-03",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 0.0367135
+  },
+  {
+   "month": "2024-03",
+   "model": "gpt-4",
+   "cost_usd": 1.06554
+  },
+  {
+   "month": "2024-06",
+   "model": "gpt-4",
+   "cost_usd": 1841.28714
+  },
+  {
+   "month": "2024-06",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 161.194835
+  },
+  {
+   "month": "2024-07",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 542.708662
+  },
+  {
+   "month": "2024-07",
+   "model": "gpt-4",
+   "cost_usd": 8157.21972
+  },
+  {
+   "month": "2024-08",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 257.773608
+  },
+  {
+   "month": "2024-08",
+   "model": "gpt-4",
+   "cost_usd": 6057.74982
+  },
+  {
+   "month": "2024-09",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 281.2581005
+  },
+  {
+   "month": "2024-09",
+   "model": "gpt-4",
+   "cost_usd": 18750.03519
+  },
+  {
+   "month": "2024-10",
+   "model": "gpt-3.5-turbo",
+   "cost_usd": 0.1333615
+  },
+  {
+   "month": "2024-10",
+   "model": "gpt-4",
+   "cost_usd": 7.37502
+  }
+ ],
+ "shares": [
+  {
+   "flow": "gpt-4 input",
+   "measure": "Share of tokens",
+   "share": 0.2198
+  },
+  {
+   "flow": "gpt-4 output",
+   "measure": "Share of tokens",
+   "share": 0.0469
+  },
+  {
+   "flow": "gpt-3.5-turbo input",
+   "measure": "Share of tokens",
+   "share": 0.6368
+  },
+  {
+   "flow": "gpt-3.5-turbo output",
+   "measure": "Share of tokens",
+   "share": 0.0964
+  },
+  {
+   "flow": "gpt-4 input",
+   "measure": "Share of cost",
+   "share": 0.6576
+  },
+  {
+   "flow": "gpt-4 output",
+   "measure": "Share of cost",
+   "share": 0.2809
+  },
+  {
+   "flow": "gpt-3.5-turbo input",
+   "measure": "Share of cost",
+   "share": 0.0451
+  },
+  {
+   "flow": "gpt-3.5-turbo output",
+   "measure": "Share of cost",
+   "share": 0.0163
+  }
+ ],
+ "turns": [
+  {
+   "turn": 1,
+   "turns": 55281,
+   "average_input": 178.0,
+   "median_input": 45,
+   "average_output": 273.0,
+   "average_cost_usd": 0.012178,
+   "full_history_share": null
+  },
+  {
+   "turn": 2,
+   "turns": 35872,
+   "average_input": 534.0,
+   "median_input": 315,
+   "average_output": 282.0,
+   "average_cost_usd": 0.017917,
+   "full_history_share": 0.9961
+  },
+  {
+   "turn": 3,
+   "turns": 24575,
+   "average_input": 899.0,
+   "median_input": 601,
+   "average_output": 285.0,
+   "average_cost_usd": 0.023318,
+   "full_history_share": 0.9947
+  },
+  {
+   "turn": 4,
+   "turns": 17905,
+   "average_input": 1264.0,
+   "median_input": 896,
+   "average_output": 286.0,
+   "average_cost_usd": 0.028575,
+   "full_history_share": 0.9915
+  },
+  {
+   "turn": 5,
+   "turns": 13664,
+   "average_input": 1609.0,
+   "median_input": 1188,
+   "average_output": 285.0,
+   "average_cost_usd": 0.032891,
+   "full_history_share": 0.9775
+  },
+  {
+   "turn": 6,
+   "turns": 10813,
+   "average_input": 1554.0,
+   "median_input": 1196,
+   "average_output": 287.0,
+   "average_cost_usd": 0.030899,
+   "full_history_share": 0.1107
+  },
+  {
+   "turn": 7,
+   "turns": 8742,
+   "average_input": 1577.0,
+   "median_input": 1226,
+   "average_output": 291.0,
+   "average_cost_usd": 0.030514,
+   "full_history_share": 0.1311
+  },
+  {
+   "turn": 8,
+   "turns": 7183,
+   "average_input": 1585.0,
+   "median_input": 1237,
+   "average_output": 288.0,
+   "average_cost_usd": 0.03007,
+   "full_history_share": 0.1321
+  },
+  {
+   "turn": 9,
+   "turns": 6035,
+   "average_input": 1591.0,
+   "median_input": 1246,
+   "average_output": 287.0,
+   "average_cost_usd": 0.029653,
+   "full_history_share": 0.1374
+  },
+  {
+   "turn": 10,
+   "turns": 5050,
+   "average_input": 1578.0,
+   "median_input": 1253,
+   "average_output": 281.0,
+   "average_cost_usd": 0.028071,
+   "full_history_share": 0.1416
+  },
+  {
+   "turn": 11,
+   "turns": 4337,
+   "average_input": 1597.0,
+   "median_input": 1276,
+   "average_output": 284.0,
+   "average_cost_usd": 0.02822,
+   "full_history_share": 0.1347
+  },
+  {
+   "turn": 12,
+   "turns": 3744,
+   "average_input": 1598.0,
+   "median_input": 1288,
+   "average_output": 282.0,
+   "average_cost_usd": 0.027738,
+   "full_history_share": 0.1384
+  },
+  {
+   "turn": 13,
+   "turns": 3261,
+   "average_input": 1579.0,
+   "median_input": 1295,
+   "average_output": 277.0,
+   "average_cost_usd": 0.027105,
+   "full_history_share": 0.1438
+  },
+  {
+   "turn": 14,
+   "turns": 2840,
+   "average_input": 1580.0,
+   "median_input": 1288,
+   "average_output": 277.0,
+   "average_cost_usd": 0.026532,
+   "full_history_share": 0.1335
+  },
+  {
+   "turn": 15,
+   "turns": 32285,
+   "average_input": 1380.0,
+   "median_input": 1000,
+   "average_output": 229.0,
+   "average_cost_usd": 0.019062,
+   "full_history_share": 0.1687
+  }
+ ],
+ "bridge": [
+  {
+   "month": "2023-11",
+   "cause": "Copied days",
+   "usd": 0.0
+  },
+  {
+   "month": "2023-12",
+   "cause": "Copied days",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-01",
+   "cause": "Copied days",
+   "usd": 1577.9
+  },
+  {
+   "month": "2024-02",
+   "cause": "Copied days",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-06",
+   "cause": "Copied days",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-07",
+   "cause": "Copied days",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-08",
+   "cause": "Copied days",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-09",
+   "cause": "Copied days",
+   "usd": 0.0
+  },
+  {
+   "month": "2023-11",
+   "cause": "Held or unreadable",
+   "usd": 3.2
+  },
+  {
+   "month": "2023-12",
+   "cause": "Held or unreadable",
+   "usd": 2.86
+  },
+  {
+   "month": "2024-01",
+   "cause": "Held or unreadable",
+   "usd": 3.15
+  },
+  {
+   "month": "2024-02",
+   "cause": "Held or unreadable",
+   "usd": 0.67
+  },
+  {
+   "month": "2024-06",
+   "cause": "Held or unreadable",
+   "usd": 1.41
+  },
+  {
+   "month": "2024-07",
+   "cause": "Held or unreadable",
+   "usd": 6.63
+  },
+  {
+   "month": "2024-08",
+   "cause": "Held or unreadable",
+   "usd": 4.28
+  },
+  {
+   "month": "2024-09",
+   "cause": "Held or unreadable",
+   "usd": 12.64
+  },
+  {
+   "month": "2023-11",
+   "cause": "Old price charged",
+   "usd": 0.0
+  },
+  {
+   "month": "2023-12",
+   "cause": "Old price charged",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-01",
+   "cause": "Old price charged",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-02",
+   "cause": "Old price charged",
+   "usd": 2.35
+  },
+  {
+   "month": "2024-06",
+   "cause": "Old price charged",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-07",
+   "cause": "Old price charged",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-08",
+   "cause": "Old price charged",
+   "usd": 0.0
+  },
+  {
+   "month": "2024-09",
+   "cause": "Old price charged",
+   "usd": 0.0
+  }
+ ],
+ "copied": [
+  {
+   "usage_date": "2024-01-08",
+   "copy_of_date": "2024-01-01",
+   "copied_requests": 77579,
+   "held_usd": 63.25
+  },
+  {
+   "usage_date": "2024-01-09",
+   "copy_of_date": "2024-01-02",
+   "copied_requests": 243789,
+   "held_usd": 93.98
+  },
+  {
+   "usage_date": "2024-01-10",
+   "copy_of_date": "2024-01-03",
+   "copied_requests": 167392,
+   "held_usd": 183.7
+  },
+  {
+   "usage_date": "2024-01-11",
+   "copy_of_date": "2024-01-04",
+   "copied_requests": 221259,
+   "held_usd": 645.16
+  },
+  {
+   "usage_date": "2024-01-26",
+   "copy_of_date": "2024-01-20",
+   "copied_requests": 185562,
+   "held_usd": 97.18
+  },
+  {
+   "usage_date": "2024-01-27",
+   "copy_of_date": "2024-01-21",
+   "copied_requests": 179438,
+   "held_usd": 77.02
+  },
+  {
+   "usage_date": "2024-01-28",
+   "copy_of_date": "2024-01-22",
+   "copied_requests": 123212,
+   "held_usd": 102.65
+  },
+  {
+   "usage_date": "2024-01-29",
+   "copy_of_date": "2024-01-23",
+   "copied_requests": 67065,
+   "held_usd": 74.52
+  },
+  {
+   "usage_date": "2024-01-30",
+   "copy_of_date": "2024-01-24",
+   "copied_requests": 28918,
+   "held_usd": 144.48
+  },
+  {
+   "usage_date": "2024-01-31",
+   "copy_of_date": "2024-01-25",
+   "copied_requests": 84076,
+   "held_usd": 95.99
+  }
+ ],
+ "gate": [
+  {
+   "check_name": "every_kafka_offset_once",
+   "passed": true,
+   "measured": "10793469 messages, 10793469 expected, 6 partitions",
+   "rule": "no gap, no repeat, no partition absent"
+  },
+  {
+   "check_name": "no_day_over_counted",
+   "passed": true,
+   "measured": "lowest shortfall 0",
+   "rule": "metered never above the gateway counter"
+  },
+  {
+   "check_name": "closed_months_complete",
+   "passed": true,
+   "measured": "5335 of 10632194 requests missing",
+   "rule": "at most 0.1% missing"
+  },
+  {
+   "check_name": "no_day_missing_value",
+   "passed": true,
+   "measured": "largest day and model 1.505010 USD",
+   "rule": "at most 5 USD unread on any closed day and model"
+  },
+  {
+   "check_name": "charges_equal_events",
+   "passed": true,
+   "measured": "47481.579755500 against 47481.579755500",
+   "rule": "exactly equal"
+  },
+  {
+   "check_name": "invoice_explained",
+   "passed": true,
+   "measured": "largest unexplained line 0.000001",
+   "rule": "at most 0.01 USD on any line"
+  },
+  {
+   "check_name": "closed_months_not_restated",
+   "passed": true,
+   "measured": "0 closed months changed",
+   "rule": "posted totals of closed months never move"
+  }
+ ],
+ "held": [
+  {
+   "reason": "REPLAYED_BLOCK",
+   "requests": 1378290,
+   "known_value_usd": 1577.91
+  },
+  {
+   "reason": "FAILED_REQUEST",
+   "requests": 451281,
+   "known_value_usd": null
+  },
+  {
+   "reason": "CONFLICTING_PAYLOAD",
+   "requests": 2129,
+   "known_value_usd": 9.93
+  },
+  {
+   "reason": "UNREADABLE",
+   "requests": 2075,
+   "known_value_usd": null
+  },
+  {
+   "reason": "NEGATIVE_TOKENS",
+   "requests": 1096,
+   "known_value_usd": null
+  },
+  {
+   "reason": "UNKNOWN_MODEL",
+   "requests": 1093,
+   "known_value_usd": null
+  },
+  {
+   "reason": "MISSING_FIELD",
+   "requests": 1071,
+   "known_value_usd": null
+  }
+ ],
+ "teams": [
+  {
+   "cost_center": "CC-100",
+   "team": "search",
+   "monthly_budget_usd": 2500.0,
+   "cost_usd": 4181.4,
+   "over_budget_usd": 1681.4
+  },
+  {
+   "cost_center": "CC-210",
+   "team": "support-assistant",
+   "monthly_budget_usd": 2000.0,
+   "cost_usd": 3232.43,
+   "over_budget_usd": 1232.43
+  },
+  {
+   "cost_center": "CC-300",
+   "team": "research",
+   "monthly_budget_usd": 1500.0,
+   "cost_usd": 2122.51,
+   "over_budget_usd": 622.51
+  },
+  {
+   "cost_center": "CC-220",
+   "team": "content",
+   "monthly_budget_usd": 1000.0,
+   "cost_usd": 2007.5,
+   "over_budget_usd": 1007.5
+  },
+  {
+   "cost_center": "CC-110",
+   "team": "data-platform",
+   "monthly_budget_usd": 900.0,
+   "cost_usd": 1788.05,
+   "over_budget_usd": 888.05
+  },
+  {
+   "cost_center": "CC-310",
+   "team": "education",
+   "monthly_budget_usd": 1200.0,
+   "cost_usd": 1787.88,
+   "over_budget_usd": 587.88
+  },
+  {
+   "cost_center": "CC-230",
+   "team": "sales",
+   "monthly_budget_usd": 700.0,
+   "cost_usd": 1146.65,
+   "over_budget_usd": 446.65
+  },
+  {
+   "cost_center": "CC-400",
+   "team": "legal",
+   "monthly_budget_usd": 600.0,
+   "cost_usd": 826.59,
+   "over_budget_usd": 226.59
+  },
+  {
+   "cost_center": "CC-120",
+   "team": "security",
+   "monthly_budget_usd": 500.0,
+   "cost_usd": 596.21,
+   "over_budget_usd": 96.21
+  },
+  {
+   "cost_center": "CC-410",
+   "team": "finance",
+   "monthly_budget_usd": 350.0,
+   "cost_usd": 498.84,
+   "over_budget_usd": 148.84
+  },
+  {
+   "cost_center": "CC-900",
+   "team": "sandbox",
+   "monthly_budget_usd": 150.0,
+   "cost_usd": 488.34,
+   "over_budget_usd": 338.34
+  },
+  {
+   "cost_center": "CC-000",
+   "team": "Unallocated",
+   "monthly_budget_usd": 0.0,
+   "cost_usd": 244.5,
+   "over_budget_usd": 244.5
+  },
+  {
+   "cost_center": "CC-420",
+   "team": "hr",
+   "monthly_budget_usd": 150.0,
+   "cost_usd": 110.41,
+   "over_budget_usd": -39.59
+  }
+ ],
+ "failures": [
+  {
+   "week": "2023-10-30 00:00:00+00:00",
+   "failure_rate": 0.08413536168891649
+  },
+  {
+   "week": "2023-11-06 00:00:00+00:00",
+   "failure_rate": 0.005728466069854817
+  },
+  {
+   "week": "2023-11-13 00:00:00+00:00",
+   "failure_rate": 0.011656295317289865
+  },
+  {
+   "week": "2023-11-20 00:00:00+00:00",
+   "failure_rate": 0.00889296043972749
+  },
+  {
+   "week": "2023-11-27 00:00:00+00:00",
+   "failure_rate": 0.06504688832054561
+  },
+  {
+   "week": "2023-12-04 00:00:00+00:00",
+   "failure_rate": 0.008237859799542922
+  },
+  {
+   "week": "2023-12-11 00:00:00+00:00",
+   "failure_rate": 0.00816484309076081
+  },
+  {
+   "week": "2023-12-18 00:00:00+00:00",
+   "failure_rate": 0.11319640329528212
+  },
+  {
+   "week": "2023-12-25 00:00:00+00:00",
+   "failure_rate": 0.0008904525157466052
+  },
+  {
+   "week": "2024-01-01 00:00:00+00:00",
+   "failure_rate": 0.04665502528042006
+  },
+  {
+   "week": "2024-01-08 00:00:00+00:00",
+   "failure_rate": 0.0005389930106394714
+  },
+  {
+   "week": "2024-01-15 00:00:00+00:00",
+   "failure_rate": 0.0016367871320486396
+  },
+  {
+   "week": "2024-01-22 00:00:00+00:00",
+   "failure_rate": 0.003645764721380582
+  },
+  {
+   "week": "2024-01-29 00:00:00+00:00",
+   "failure_rate": 0.008494572911750826
+  },
+  {
+   "week": "2024-02-05 00:00:00+00:00",
+   "failure_rate": 0.017761989342806393
+  },
+  {
+   "week": "2024-02-12 00:00:00+00:00",
+   "failure_rate": 0.013561320754716982
+  },
+  {
+   "week": "2024-02-19 00:00:00+00:00",
+   "failure_rate": 0.003912879981299483
+  },
+  {
+   "week": "2024-02-26 00:00:00+00:00",
+   "failure_rate": 0.002274923670324219
+  },
+  {
+   "week": "2024-06-10 00:00:00+00:00",
+   "failure_rate": 0.028452321581565455
+  },
+  {
+   "week": "2024-06-17 00:00:00+00:00",
+   "failure_rate": 0.03806060972567636
+  },
+  {
+   "week": "2024-06-24 00:00:00+00:00",
+   "failure_rate": 0.03260580193961419
+  },
+  {
+   "week": "2024-07-01 00:00:00+00:00",
+   "failure_rate": 0.18706556438268618
+  },
+  {
+   "week": "2024-07-08 00:00:00+00:00",
+   "failure_rate": 0.16792559469388432
+  },
+  {
+   "week": "2024-07-15 00:00:00+00:00",
+   "failure_rate": 0.008031762798914528
+  },
+  {
+   "week": "2024-07-22 00:00:00+00:00",
+   "failure_rate": 0.009787282292362212
+  },
+  {
+   "week": "2024-07-29 00:00:00+00:00",
+   "failure_rate": 0.0037588253443926168
+  },
+  {
+   "week": "2024-08-05 00:00:00+00:00",
+   "failure_rate": 0.002753939576432801
+  },
+  {
+   "week": "2024-08-12 00:00:00+00:00",
+   "failure_rate": 0.0020510011563508
+  },
+  {
+   "week": "2024-08-19 00:00:00+00:00",
+   "failure_rate": 0.0268125656726693
+  },
+  {
+   "week": "2024-08-26 00:00:00+00:00",
+   "failure_rate": 0.1212632009092186
+  },
+  {
+   "week": "2024-09-02 00:00:00+00:00",
+   "failure_rate": 0.0034957939537916646
+  },
+  {
+   "week": "2024-09-09 00:00:00+00:00",
+   "failure_rate": 0.10863599785108749
+  },
+  {
+   "week": "2024-09-16 00:00:00+00:00",
+   "failure_rate": 0.0006644888409643444
+  },
+  {
+   "week": "2024-09-23 00:00:00+00:00",
+   "failure_rate": 0.006939989502536887
+  },
+  {
+   "week": "2024-09-30 00:00:00+00:00",
+   "failure_rate": 0.0035842293906810036
+  }
+ ],
+ "incidents": [
+  {
+   "started_local": "2024-09-09 02:45",
+   "minutes": 410,
+   "requests": 53475,
+   "failed_requests": 27783,
+   "failure_rate": 0.5196
+  },
+  {
+   "started_local": "2024-01-02 10:10",
+   "minutes": 70,
+   "requests": 31140,
+   "failed_requests": 20485,
+   "failure_rate": 0.6578
+  },
+  {
+   "started_local": "2024-09-11 23:55",
+   "minutes": 35,
+   "requests": 23047,
+   "failed_requests": 20460,
+   "failure_rate": 0.8878
+  },
+  {
+   "started_local": "2024-07-05 17:45",
+   "minutes": 275,
+   "requests": 82678,
+   "failed_requests": 17184,
+   "failure_rate": 0.2078
+  },
+  {
+   "started_local": "2023-12-22 12:00",
+   "minutes": 30,
+   "requests": 15983,
+   "failed_requests": 10485,
+   "failure_rate": 0.656
+  },
+  {
+   "started_local": "2024-07-04 00:00",
+   "minutes": 150,
+   "requests": 27378,
+   "failed_requests": 5678,
+   "failure_rate": 0.2074
+  },
+  {
+   "started_local": "2024-01-02 02:45",
+   "minutes": 15,
+   "requests": 8660,
+   "failed_requests": 3563,
+   "failure_rate": 0.4114
+  },
+  {
+   "started_local": "2024-07-01 08:15",
+   "minutes": 40,
+   "requests": 7536,
+   "failed_requests": 3314,
+   "failure_rate": 0.4398
+  },
+  {
+   "started_local": "2024-07-08 04:20",
+   "minutes": 100,
+   "requests": 15050,
+   "failed_requests": 3065,
+   "failure_rate": 0.2037
+  },
+  {
+   "started_local": "2024-07-03 22:10",
+   "minutes": 55,
+   "requests": 10419,
+   "failed_requests": 2167,
+   "failure_rate": 0.208
+  }
+ ],
+ "alerts": [
+  {
+   "monitor": "arrival time",
+   "outcome": "Right",
+   "alerts": 757
+  },
+  {
+   "monitor": "event time, 10 minute wait",
+   "outcome": "Right",
+   "alerts": 761
+  },
+  {
+   "monitor": "arrival time",
+   "outcome": "False",
+   "alerts": 16
+  },
+  {
+   "monitor": "event time, 10 minute wait",
+   "outcome": "False",
+   "alerts": 6
+  },
+  {
+   "monitor": "arrival time",
+   "outcome": "Missed",
+   "alerts": 17
+  },
+  {
+   "monitor": "event time, 10 minute wait",
+   "outcome": "Missed",
+   "alerts": 13
+  }
+ ],
+ "hours": [
+  {
+   "local_hour": 0,
+   "workload": "chat",
+   "requests": 10797
+  },
+  {
+   "local_hour": 0,
+   "workload": "api",
+   "requests": 415624
+  },
+  {
+   "local_hour": 1,
+   "workload": "chat",
+   "requests": 6437
+  },
+  {
+   "local_hour": 1,
+   "workload": "api",
+   "requests": 324610
+  },
+  {
+   "local_hour": 2,
+   "workload": "chat",
+   "requests": 3886
+  },
+  {
+   "local_hour": 2,
+   "workload": "api",
+   "requests": 318196
+  },
+  {
+   "local_hour": 3,
+   "workload": "api",
+   "requests": 356179
+  },
+  {
+   "local_hour": 3,
+   "workload": "chat",
+   "requests": 2173
+  },
+  {
+   "local_hour": 4,
+   "workload": "api",
+   "requests": 320989
+  },
+  {
+   "local_hour": 4,
+   "workload": "chat",
+   "requests": 1204
+  },
+  {
+   "local_hour": 5,
+   "workload": "api",
+   "requests": 265373
+  },
+  {
+   "local_hour": 5,
+   "workload": "chat",
+   "requests": 944
+  },
+  {
+   "local_hour": 6,
+   "workload": "chat",
+   "requests": 921
+  },
+  {
+   "local_hour": 6,
+   "workload": "api",
+   "requests": 259507
+  },
+  {
+   "local_hour": 7,
+   "workload": "api",
+   "requests": 249390
+  },
+  {
+   "local_hour": 7,
+   "workload": "chat",
+   "requests": 1428
+  },
+  {
+   "local_hour": 8,
+   "workload": "chat",
+   "requests": 4663
+  },
+  {
+   "local_hour": 8,
+   "workload": "api",
+   "requests": 264242
+  },
+  {
+   "local_hour": 9,
+   "workload": "chat",
+   "requests": 23110
+  },
+  {
+   "local_hour": 9,
+   "workload": "api",
+   "requests": 209297
+  },
+  {
+   "local_hour": 10,
+   "workload": "api",
+   "requests": 246227
+  },
+  {
+   "local_hour": 10,
+   "workload": "chat",
+   "requests": 36972
+  },
+  {
+   "local_hour": 11,
+   "workload": "chat",
+   "requests": 34961
+  },
+  {
+   "local_hour": 11,
+   "workload": "api",
+   "requests": 316909
+  },
+  {
+   "local_hour": 12,
+   "workload": "api",
+   "requests": 349059
+  },
+  {
+   "local_hour": 12,
+   "workload": "chat",
+   "requests": 14525
+  },
+  {
+   "local_hour": 13,
+   "workload": "chat",
+   "requests": 20128
+  },
+  {
+   "local_hour": 13,
+   "workload": "api",
+   "requests": 375181
+  },
+  {
+   "local_hour": 14,
+   "workload": "api",
+   "requests": 401306
+  },
+  {
+   "local_hour": 14,
+   "workload": "chat",
+   "requests": 34870
+  },
+  {
+   "local_hour": 15,
+   "workload": "chat",
+   "requests": 42408
+  },
+  {
+   "local_hour": 15,
+   "workload": "api",
+   "requests": 403446
+  },
+  {
+   "local_hour": 16,
+   "workload": "api",
+   "requests": 480510
+  },
+  {
+   "local_hour": 16,
+   "workload": "chat",
+   "requests": 44646
+  },
+  {
+   "local_hour": 17,
+   "workload": "chat",
+   "requests": 34744
+  },
+  {
+   "local_hour": 17,
+   "workload": "api",
+   "requests": 481689
+  },
+  {
+   "local_hour": 18,
+   "workload": "chat",
+   "requests": 19747
+  },
+  {
+   "local_hour": 18,
+   "workload": "api",
+   "requests": 464262
+  },
+  {
+   "local_hour": 19,
+   "workload": "chat",
+   "requests": 21714
+  },
+  {
+   "local_hour": 19,
+   "workload": "api",
+   "requests": 505777
+  },
+  {
+   "local_hour": 20,
+   "workload": "chat",
+   "requests": 25296
+  },
+  {
+   "local_hour": 20,
+   "workload": "api",
+   "requests": 479643
+  },
+  {
+   "local_hour": 21,
+   "workload": "chat",
+   "requests": 24748
+  },
+  {
+   "local_hour": 21,
+   "workload": "api",
+   "requests": 450821
+  },
+  {
+   "local_hour": 22,
+   "workload": "chat",
+   "requests": 22210
+  },
+  {
+   "local_hour": 22,
+   "workload": "api",
+   "requests": 446346
+  },
+  {
+   "local_hour": 23,
+   "workload": "api",
+   "requests": 411857
+  },
+  {
+   "local_hour": 23,
+   "workload": "chat",
+   "requests": 17468
+  }
+ ]
+}

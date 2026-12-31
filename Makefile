@@ -33,7 +33,7 @@ local-analysis:
 charts:
 	$(PY) dashboards/charts.py
 dashboard:
-	$(PY) scripts/check_dashboard.py
+	$(PY) scripts/check_dashboard.py && $(PY) dashboards/board.py
 report:
 	$(PY) dashboards/report.py
 pipeline:       ## picture of the latest job run, from what Databricks recorded

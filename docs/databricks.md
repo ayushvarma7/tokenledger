@@ -34,13 +34,36 @@ The job is defined in [resources/job.yml](../resources/job.yml). Its daily sched
 ## 3. The lineage
 ![dbt lineage graph](img/dbt_lineage.png)
 
-*Screenshot of the generated dbt docs. Green is the bronze source; names written as sentences are tests.* Unity Catalog recorded the same links by itself while the job ran; they are saved in [platform.json](../results/platform.json).
+*Screenshot of the generated dbt docs. Green is the bronze source; names written as sentences are tests.*
+
+Unity Catalog, the Databricks table catalog, also recorded which table feeds which while the job ran:
+
+![Table lineage recorded by Unity Catalog](img/table_lineage.png)
+
+*Drawn from the 47 links it recorded ([platform.json](../results/platform.json)), not a screenshot.*
 
 Each table is documented with its columns and tests:
 
 ![dbt docs page of the charge table](img/dbt_charge_table.png)
 
-## 4. What happens to one event
+## 4. The dashboard
+Three pages, deployed as code from [tokenledger.lvdash.json](../dashboards/tokenledger.lvdash.json). It reads the published tables and the gate history, so its cost figures always come from data that passed the gate.
+
+*These are drawn from the deployed file and the rows its 13 queries returned on Databricks ([dashboard.json](../results/dashboard.json)). They are not screenshots, so fonts and spacing differ.*
+
+**Spend: what was used and what it cost**
+
+![Spend page](img/dashboard_spend.png)
+
+**Billing control: why the invoice differs, what was held, and the latest gate**
+
+![Billing control page](img/dashboard_control.png)
+
+**Reliability: failures, alerts and load**
+
+![Reliability page](img/dashboard_reliability.png)
+
+## 5. What happens to one event
 ```mermaid
 flowchart TD
   M["Kafka message"] --> P{"Can it be read?"}
@@ -58,7 +81,7 @@ flowchart TD
 ```
 Nothing is dropped. Held events stay in `billable_event` with their reason.
 
-## 5. Which month pays
+## 6. Which month pays
 ```mermaid
 flowchart TD
   U["Billable usage arrives"] --> Q{"Is its month still open?<br/>closes 3 days after month end"}
@@ -70,7 +93,7 @@ flowchart TD
 ```
 A closed month never changes. I rebuilt all eight months from only what had arrived by each close, and [every row matched](../results/close_drill.json).
 
-## 6. What a failure looks like
+## 7. What a failure looks like
 Three of the first eight runs stopped before publishing. This is what the gate printed on the first one:
 
 ```
@@ -83,7 +106,7 @@ SystemExit: not published, failed checks: ['charges_equal_events']
 ```
 A rounding error of $0.0019 in my own code. (There were five rules then; two were added after the review.) The other stops are in [incidents.md](incidents.md), and [gate_drill.json](../results/gate_drill.json) shows each rule stopping data damaged on purpose.
 
-## 7. Deploy and run it
+## 8. Deploy and run it
 ```bash
 make deploy
 ```
@@ -91,6 +114,6 @@ make deploy
 make run
 ```
 ```bash
-make pipeline
+make pipeline dashboard
 ```
-The last command reads the newest run from your workspace and rebuilds [pipeline.html](pipeline.html).
+The last command reads the newest run and dashboard rows from your workspace and rebuilds [pipeline.html](pipeline.html) and [dashboard.html](dashboard.html).

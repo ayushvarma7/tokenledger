@@ -23,4 +23,4 @@ jobs:
       - name: Dashboard file matches its source
         run: python dashboards/build.py && git diff --exit-code dashboards/tokenledger.lvdash.json
       - name: Pages match the saved results
-        run: python dashboards/report.py && python dashboards/pipeline.py && git diff --exit-code docs/report.html docs/pipeline.html
+        run: python dashboards/report.py && python dashboards/pipeline.py && python dashboards/board.py && git diff --exit-code docs/report.html docs/pipeline.html docs/dashboard.html

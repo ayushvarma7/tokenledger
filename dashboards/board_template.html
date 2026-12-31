@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenLedger: the Databricks dashboard</title>
+<style>
+:root{color-scheme:light;--page:#f6f7f9;--card:#fff;--ink:#191919;--soft:#5f6368;--line:#e4e6ea}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101113;--card:#191919;--ink:#efefef;--soft:#a3a6ab;--line:#303236}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:36px 24px 48px}h1{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px}h2{font-size:26px;margin:0 0 14px}section{padding-top:36px}
+h3{font-size:15px;margin:0 0 8px}p{margin:0;color:var(--soft);max-width:80ch}
+.board{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax({{ROW}}px,auto);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0;overflow-x:auto}.note{align-self:center;color:var(--soft)}.note b{color:var(--ink)}
+.big{font-size:38px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+svg{display:block;width:100%;height:auto}.grid{stroke:var(--line)}.ax{fill:var(--soft);font-size:12px}.dot{stroke:var(--card);stroke-width:1.5}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--soft);margin-bottom:6px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--soft);font-weight:600}th,td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}.r{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}
+@media(max-width:800px){.board{display:block}.board>*{margin-bottom:10px}}
+</style>
+</head>
+<body><main>
+<h1>The Databricks dashboard</h1>
+<p>Drawn from the deployed dashboard file and the rows its queries returned on Databricks. It is not a screenshot, so fonts and spacing differ from the real one.</p>
+{{PAGES}}
+</main></body></html>
