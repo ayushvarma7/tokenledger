@@ -1,6 +1,6 @@
 # The pipeline on Databricks, step by step
 
-Everything runs on Databricks Free Edition and is deployed as code from [databricks.yml](../databricks.yml) and [resources/](../resources). Nothing is set up by hand in the workspace.
+Everything runs on Databricks Free Edition and is deployed as code from [databricks.yml](../databricks.yml) and [resources/](../resources). Nothing is set up by hand in the workspace. The Databricks screenshots were taken on 2026-12-30, with my email covered.
 
 ## 1. The job
 Four steps, each waiting for the one before. If a step fails, the later ones do not start and the published tables stay as they were.
@@ -13,9 +13,13 @@ flowchart LR
   D -->|any fails| Y["Stop, last good version stays"]
 ```
 
-![One run of the job with recorded times and output](img/job_run.png)
+![The latest run in Databricks: four steps, all succeeded](img/databricks_run_graph.png)
 
-*Drawn from the run record Databricks returned, not a screenshot. An interactive copy is in [pipeline.html](pipeline.html).*
+*The latest run: 2 minutes 53 seconds. [pipeline.html](pipeline.html) shows the same run with each step's output.*
+
+![The job page in Databricks with every run](img/databricks_job.png)
+
+*Every run so far. Red runs stopped at the publish step: two on a failed check, one on an error while copying tables. Grey steps did not run in run 4.*
 
 | Step | Code | Settings that matter |
 |---|---|---|
@@ -38,6 +42,10 @@ The job is defined in [resources/job.yml](../resources/job.yml). Its daily sched
 
 Unity Catalog, the Databricks table catalog, also recorded which table feeds which while the job ran:
 
+![Lineage graph in Databricks around the billable_event table](img/databricks_lineage.png)
+
+*The Databricks lineage graph around `billable_event`, the table that decides what is billed. The whole pipeline in one picture:*
+
 ![Table lineage recorded by Unity Catalog](img/table_lineage.png)
 
 *Drawn from the 47 links it recorded ([platform.json](../results/platform.json)), not a screenshot.*
@@ -49,19 +57,17 @@ Each table is documented with its columns and tests:
 ## 4. The dashboard
 Three pages, deployed as code from [tokenledger.lvdash.json](../dashboards/tokenledger.lvdash.json). It reads the published tables and the gate history, so its cost figures always come from data that passed the gate.
 
-*These are drawn from the deployed file and the rows its 13 queries returned on Databricks ([dashboard.json](../results/dashboard.json)). They are not screenshots, so fonts and spacing differ.*
-
 **Spend: what was used and what it cost**
 
-![Spend page](img/dashboard_spend.png)
+![Spend page](img/databricks_spend.png)
 
 **Billing control: why the invoice differs, what was held, and the latest gate**
 
-![Billing control page](img/dashboard_control.png)
+![Billing control page](img/databricks_control.png)
 
 **Reliability: failures, alerts and load**
 
-![Reliability page](img/dashboard_reliability.png)
+![Reliability page](img/databricks_reliability.png)
 
 ## 5. What happens to one event
 ```mermaid
@@ -94,17 +100,11 @@ flowchart TD
 A closed month never changes. I rebuilt all eight months from only what had arrived by each close, and [every row matched](../results/close_drill.json).
 
 ## 7. What a failure looks like
-Three of the first eight runs stopped before publishing. This is what the gate printed on the first one:
+Three of the first eight runs stopped before publishing. This is the first one:
 
-```
-PASS every_kafka_offset_once 1450159 messages, 1450159 expected
-PASS no_day_over_counted lowest shortfall 0
-PASS closed_months_complete 384 of 739605 requests missing
-FAIL charges_equal_events 8071.844290000 against 8071.846212000
-PASS invoice_explained largest unexplained line 0.000000
-SystemExit: not published, failed checks: ['charges_equal_events']
-```
-A rounding error of $0.0019 in my own code. (There were five rules then; two were added after the review.) The other stops are in [incidents.md](incidents.md), and [gate_drill.json](../results/gate_drill.json) shows each rule stopping data damaged on purpose.
+![The publish gate stopping the first run in Databricks](img/databricks_gate_blocked.png)
+
+The charges and the events behind them differed by $0.0019, a rounding error in my own code. (There were five rules then; two were added after the review.) The other stops are in [incidents.md](incidents.md), and [gate_drill.json](../results/gate_drill.json) shows each rule stopping data damaged on purpose.
 
 ## 8. Deploy and run it
 ```bash

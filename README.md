@@ -46,13 +46,17 @@ Perfect fault scores cover the faults I thought of. They do not prove unknown fa
 ## See it run on Databricks
 **[Full walkthrough with every flow](docs/databricks.md)**: the job, the tables, the decision for each event, and what a failed run looks like.
 
-![One run of the Databricks job: four steps with their recorded times and output](docs/img/job_run.png)
+![Databricks job page: eight runs, the first three stopped at the publish step](docs/img/databricks_job.png)
 
-*Drawn from the run record that Databricks returned ([platform.json](results/platform.json)), not a screenshot of its screen.*
+*The job in Databricks. The first three runs stopped at the publish step: two on a failed check, one on an error while copying tables. Each led to a fix.*
 
-![The Spend page of the dashboard: metered cost, requests, tokens, cost by month and prompt size](docs/img/dashboard_spend.png)
+![Databricks output of the publish gate: seven checks passed, 12 tables published](docs/img/databricks_gate_passed.png)
 
-*The dashboard's Spend page, drawn from its deployed file and the rows its queries returned on Databricks, not a screenshot. The [Billing control and Reliability pages](docs/databricks.md#4-the-dashboard) are in the walkthrough.*
+*What the gate printed on the latest run.*
+
+![Databricks dashboard, Spend page: cost, requests, tokens, cost by month and prompt size](docs/img/databricks_spend.png)
+
+*The dashboard's Spend page. [Billing control and Reliability](docs/databricks.md#4-the-dashboard) are in the walkthrough. Screenshots taken on 2026-12-30; my email is covered.*
 
 ![dbt lineage graph from the raw Kafka messages to charges, reconciliation and the publish gate](docs/img/dbt_lineage.png)
 
@@ -116,7 +120,6 @@ The Databricks job takes about three minutes ([timings](results/job_runs.json)).
 
 ## Limits
 - One dataset, with no data from March to 12 June 2024 and no user or quality information.
-- The Databricks dashboard deploys and all its queries return data, but there are no screenshots of the Databricks screens here yet.
 
 ## Data and licences
 BurstGPT, CC BY 4.0: Wang et al., [arXiv 2401.17644](https://arxiv.org/abs/2401.17644). [Mooncake traces](https://github.com/kvcache-ai/Mooncake): the traces state no licence, so only totals are published here. No raw data is in this repository.
